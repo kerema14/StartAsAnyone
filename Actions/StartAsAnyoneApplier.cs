@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using HarmonyLib;
 using Helpers;
 using TaleWorlds.CampaignSystem;
@@ -7,7 +6,6 @@ using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
-using TaleWorlds.Library;
 
 namespace StartAsAnyone
 {
@@ -18,7 +16,22 @@ namespace StartAsAnyone
     /// </summary>
     public static class StartAsAnyoneApplier
     {
-        /// <summary>Commits the player's choice. Safe to call only with a real hero.</summary>
+        /// <summary>What the main hero looked like before the last screen borrowed the lord's look.</summary>
+        private sealed class PlayerLook
+        {
+            public Hero Player = null!;
+            public Equipment BattleEquipment = null!;
+            public StaticBodyProperties BodyProperties;
+            public CampaignTime BirthDay;
+            public float Weight;
+            public float Build;
+            public bool IsFemale;
+            public int Race;
+        }
+
+        private static PlayerLook? _lookBeforePreview;
+
+        /// <summary>Remembers the player's choice. Nothing permanent happens until the campaign starts.</summary>
         public static void Apply(Hero? hero)
         {
             if (hero == null)
@@ -26,19 +39,80 @@ namespace StartAsAnyone
                 return;
             }
 
+            UndoPreview();
             SubModule.heroToBeSet = hero;
             SubModule.startAsAnyone = true;
-
-            SpawnParty(hero);
-            CopyMountedEquipment(hero);
-            CopyCharacterObject(hero);
+            ShowLordInPreview(hero);
         }
 
-        private static void SpawnParty(Hero hero)
+        // the options screen draws the main hero, so it wears the lords look until we commit
+        // kerema: this swapped the whole CharacterObject and spawned the lords party on Begin,
+        // so backing out left both behind
+        private static void ShowLordInPreview(Hero lord)
         {
-            if (hero.PartyBelongedTo != null || hero.Clan == null)
+            Hero player = Hero.MainHero;
+            if (player?.CharacterObject == null || lord.CharacterObject == null)
             {
                 return;
+            }
+
+            _lookBeforePreview = new PlayerLook
+            {
+                Player = player,
+                BattleEquipment = player.BattleEquipment,
+                BodyProperties = player.StaticBodyProperties,
+                BirthDay = player.BirthDay,
+                Weight = player.Weight,
+                Build = player.Build,
+                IsFemale = player.IsFemale,
+                Race = player.CharacterObject.Race
+            };
+            WearLook(player, lord.BattleEquipment.Clone(), lord.StaticBodyProperties, lord.BirthDay,
+                lord.Weight, lord.Build, lord.IsFemale, lord.CharacterObject.Race);
+        }
+
+        public static void UndoPreview()
+        {
+            PlayerLook? look = _lookBeforePreview;
+            _lookBeforePreview = null;
+            // a different main hero means a different campaign, leave that one alone
+            if (look == null || look.Player != Hero.MainHero)
+            {
+                return;
+            }
+
+            WearLook(look.Player, look.BattleEquipment, look.BodyProperties, look.BirthDay,
+                look.Weight, look.Build, look.IsFemale, look.Race);
+        }
+
+        private static void WearLook(Hero player, Equipment battleEquipment, StaticBodyProperties bodyProperties,
+            CampaignTime birthDay, float weight, float build, bool isFemale, int race)
+        {
+            AccessTools.Property(typeof(Hero), "_battleEquipment")?.SetValue(player, battleEquipment);
+            player.StaticBodyProperties = bodyProperties;
+            player.SetBirthDay(birthDay);
+            player.Weight = weight;
+            player.Build = build;
+            AccessTools.Property(typeof(Hero), nameof(Hero.IsFemale))?.SetValue(player, isFemale);
+            player.CharacterObject.Race = race;
+        }
+
+        internal static void SpawnParty(Hero hero)
+        {
+            if (hero.Clan == null)
+            {
+                return;
+            }
+
+            // riding in someone elses party would start you as a passenger in it
+            MobileParty? currentParty = hero.PartyBelongedTo;
+            if (currentParty != null)
+            {
+                if (currentParty.LeaderHero == hero)
+                {
+                    return;
+                }
+                currentParty.MemberRoster.AddToCounts(hero.CharacterObject, -1);
             }
 
             if (hero.GovernorOf != null)
@@ -84,39 +158,6 @@ namespace StartAsAnyone
             if (fallback != null)
             {
                 MobilePartyHelper.SpawnLordParty(hero, fallback);
-            }
-        }
-
-        private static void CopyCharacterObject(Hero hero)
-        {
-            if (hero.CharacterObject == null || Hero.MainHero == null)
-            {
-                return;
-            }
-
-            MethodInfo? setCharacterObject = AccessTools.Method(typeof(Hero), "SetCharacterObject");
-            if (setCharacterObject == null)
-            {
-                // Game update moved the method; the rest of the flow still works.
-                return;
-            }
-            CharacterObject character = CharacterObject.CreateFrom(hero.CharacterObject, null);
-            setCharacterObject.Invoke(Hero.MainHero, new object[] { character });
-            Hero.MainHero.StaticBodyProperties = hero.StaticBodyProperties;
-        }
-
-        private static void CopyMountedEquipment(Hero hero)
-        {
-            if (hero.CharacterObject == null || !hero.CharacterObject.HasMount() || Hero.MainHero == null)
-            {
-                return;
-            }
-
-            PropertyInfo? battleEquipment = typeof(Hero).GetProperty(
-                "_battleEquipment", BindingFlags.NonPublic | BindingFlags.Instance);
-            if (battleEquipment?.CanWrite == true)
-            {
-                battleEquipment.SetValue(Hero.MainHero, hero.BattleEquipment.Clone());
             }
         }
     }

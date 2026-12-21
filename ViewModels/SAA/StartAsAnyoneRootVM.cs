@@ -52,6 +52,8 @@ namespace StartAsAnyone
 
             SubModule.startAsAnyone = false;
             SubModule.heroInit = false;
+            // backed out of the last screen, put the player back how he was
+            StartAsAnyoneApplier.UndoPreview();
 
             // The child constructors call back into RefreshNavigation while the later
             // fields are still null, so navigation stays inert until all three exist.

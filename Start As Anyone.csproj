@@ -17,6 +17,10 @@
     <GameFolder>$(BANNERLORD_GAME_DIR)</GameFolder>
     <!-- Module manually override GameVersion -->
     <!-- <OverrideGameVersion>v1.0.0</OverrideGameVersion> -->
+
+    <!-- one dll for 1.4.8 - 1.5.x -->
+    <OverrideAssemblyName>false</OverrideAssemblyName>
+    <AssemblyName>StartAsAnyone</AssemblyName>
   </PropertyGroup>
 
   <PropertyGroup Condition="$(TargetFramework) == 'net472'">

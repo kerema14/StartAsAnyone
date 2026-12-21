@@ -53,7 +53,7 @@ namespace StartAsAnyone
         {
             base.OnNewGameCreated(game, initializerObject);
             SubModule.heroToBeSet = Hero.MainHero;
-            CampaignEvents.OnCharacterCreationIsOverEvent.AddNonSerializedListener(this, setHeroAge);
+            GameVersionShim.ListenCharacterCreationIsOver(this, setHeroAge);
             CampaignEvents.OnCharacterCreationInitializedEvent.AddNonSerializedListener(this, addSAAStageAction);
         }
 
