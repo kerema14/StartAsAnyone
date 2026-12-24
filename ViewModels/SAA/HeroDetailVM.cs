@@ -198,7 +198,6 @@ namespace StartAsAnyone
             {
                 Guard.Try("skill " + skill.StringId, () => Skills.Add(new EncyclopediaSkillVM(skill, hero.GetSkillValue(skill))));
             }
-            OnPropertyChangedWithValue(HasAnySkills, nameof(HasAnySkills));
         }
 
         /// <summary>
@@ -272,7 +271,6 @@ namespace StartAsAnyone
                 }
                 Family.Add(TileOf(relative, role));
             }
-            OnPropertyChangedWithValue(HasFamily, nameof(HasFamily));
         }
 
         private static IEnumerable<Hero> RelativesOf(Hero hero)
@@ -304,7 +302,6 @@ namespace StartAsAnyone
                     Guard.Try("fief " + settlement.StringId, () => Fiefs.Add(new EncyclopediaSettlementVM(settlement)));
                 }
             }
-            OnPropertyChangedWithValue(HasFiefs, nameof(HasFiefs));
         }
 
         private void FillRelations(Hero hero)
@@ -354,9 +351,6 @@ namespace StartAsAnyone
             {
                 Rivals.Add(TileOf(entry.Key, entry.Value.ToString()));
             }
-
-            OnPropertyChangedWithValue(HasFriends, nameof(HasFriends));
-            OnPropertyChangedWithValue(HasRivals, nameof(HasRivals));
         }
 
         private PortraitTileVM TileOf(Hero hero, string subText)
@@ -413,12 +407,6 @@ namespace StartAsAnyone
         [DataSourceProperty] public MBBindingList<EncyclopediaSettlementVM> Fiefs { get; }
         [DataSourceProperty] public MBBindingList<PortraitTileVM> Friends { get; }
         [DataSourceProperty] public MBBindingList<PortraitTileVM> Rivals { get; }
-
-        [DataSourceProperty] public bool HasAnySkills => Skills.Count > 0;
-        [DataSourceProperty] public bool HasFamily => Family.Count > 0;
-        [DataSourceProperty] public bool HasFiefs => Fiefs.Count > 0;
-        [DataSourceProperty] public bool HasFriends => Friends.Count > 0;
-        [DataSourceProperty] public bool HasRivals => Rivals.Count > 0;
 
         [DataSourceProperty]
         public HeroViewModel? HeroCharacter

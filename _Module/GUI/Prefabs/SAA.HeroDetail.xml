@@ -100,8 +100,8 @@
 															<Children>
 																
 																
-																<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="28" DoNotAcceptEvents="true" Brush="Encyclopedia.Skill.Text" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" Text="@SkillsText" IsVisible="@HasAnySkills" />
-																<GridWidget DataSource="{Skills}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginRight="60" MarginLeft="60" HorizontalAlignment="Center" MarginTop="4" DefaultCellWidth="48" DefaultCellHeight="60" ColumnCount="9" LayoutImp.VerticalLayoutMethod="TopToBottom">
+																<EncyclopediaDivider Id="SkillsDivider" MarginTop="4" Parameter.Title="@SkillsText" Parameter.ItemList="..\SkillsGrid" GamepadNavigationIndex="0" />
+																<GridWidget Id="SkillsGrid" DataSource="{Skills}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginRight="60" MarginLeft="60" HorizontalAlignment="Center" MarginTop="4" DefaultCellWidth="48" DefaultCellHeight="60" ColumnCount="9" LayoutImp.VerticalLayoutMethod="TopToBottom">
 																	<ItemTemplate>
 																		<SkillIconVisualWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginBottom="20" SkillId="@SkillId" UseSmallestVariation="true">
 																			<Children>
@@ -120,16 +120,17 @@
 																<SAA.StatLine />
 															</ItemTemplate>
 														</ListPanel>
+														<!--The dividers collapse their grid when clicked and hide while it is empty.-->
 														<!--Family-->
-														<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginTop="22" Brush="Encyclopedia.Skill.Text" Brush.FontSize="22" Text="@FamilyText" IsVisible="@HasFamily" />
-														<NavigatableGridWidget DataSource="{Family}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="110" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
+														<EncyclopediaDivider Id="FamilyDivider" MarginTop="22" Parameter.Title="@FamilyText" Parameter.ItemList="..\FamilyGrid" GamepadNavigationIndex="0" />
+														<NavigatableGridWidget Id="FamilyGrid" DataSource="{Family}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="110" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<SAA.PortraitTile />
 															</ItemTemplate>
 														</NavigatableGridWidget>
 														<!--Fiefs-->
-														<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginTop="22" Brush="Encyclopedia.Skill.Text" Brush.FontSize="22" Text="@FiefsText" IsVisible="@HasFiefs" />
-														<NavigatableGridWidget DataSource="{Fiefs}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="140" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
+														<EncyclopediaDivider Id="FiefsDivider" MarginTop="22" Parameter.Title="@FiefsText" Parameter.ItemList="..\FiefsGrid" GamepadNavigationIndex="0" />
+														<NavigatableGridWidget Id="FiefsGrid" DataSource="{Fiefs}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="140" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="90" Brush="Encyclopedia.SubPage.Element" Command.Click="ExecuteLink">
 																	<Children>
@@ -141,15 +142,15 @@
 															</ItemTemplate>
 														</NavigatableGridWidget>
 														<!--Friends-->
-														<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginTop="22" Brush="Encyclopedia.Skill.Text" Brush.FontSize="22" Text="@FriendsText" IsVisible="@HasFriends" />
-														<NavigatableGridWidget DataSource="{Friends}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="110" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
+														<EncyclopediaDivider Id="FriendsDivider" MarginTop="22" Parameter.Title="@FriendsText" Parameter.ItemList="..\FriendsGrid" GamepadNavigationIndex="0" />
+														<NavigatableGridWidget Id="FriendsGrid" DataSource="{Friends}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="110" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<SAA.PortraitTile />
 															</ItemTemplate>
 														</NavigatableGridWidget>
 														<!--Rivals-->
-														<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginTop="22" Brush="Encyclopedia.Skill.Text" Brush.FontSize="22" Text="@RivalsText" IsVisible="@HasRivals" />
-														<NavigatableGridWidget DataSource="{Rivals}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="110" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
+														<EncyclopediaDivider Id="RivalsDivider" MarginTop="22" Parameter.Title="@RivalsText" Parameter.ItemList="..\RivalsGrid" GamepadNavigationIndex="0" />
+														<NavigatableGridWidget Id="RivalsGrid" DataSource="{Rivals}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="110" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<SAA.PortraitTile />
 															</ItemTemplate>
