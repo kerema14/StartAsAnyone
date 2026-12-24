@@ -48,6 +48,7 @@ namespace StartAsAnyone
         private bool _isSearchEmpty = true;
         private bool _canResetFilters;
         private int _sortIndex;
+        private int _scrollRequest;
 
         public Hero? SelectedHero => _selectedRow?.Hero;
 
@@ -70,6 +71,9 @@ namespace StartAsAnyone
         /// <summary>Rebuilds the whole screen for a newly chosen faction.</summary>
         public void SetCandidates(IEnumerable<Hero>? heroes)
         {
+            // Still pointing at a lord of the last faction, who is not in the new list.
+            _selectedRow = null;
+
             _facts.Clear();
             _facts.AddRange(HeroFacts.Collect(heroes));
 
@@ -81,7 +85,9 @@ namespace StartAsAnyone
 
             BuildFilterGroups();
             ApplySort();
+            SearchText = string.Empty;
             ApplyFilters();
+            ScrollRequest++;
         }
 
         public int CandidateCount => _facts.Count;
@@ -407,6 +413,14 @@ namespace StartAsAnyone
         {
             get => _isSearchEmpty;
             set => SetBool(ref _isSearchEmpty, value);
+        }
+
+        /// <summary>Counts up when the list should scroll to the selected row.</summary>
+        [DataSourceProperty]
+        public int ScrollRequest
+        {
+            get => _scrollRequest;
+            set => SetInt(ref _scrollRequest, value);
         }
 
         [DataSourceProperty]

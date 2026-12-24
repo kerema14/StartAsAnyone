@@ -58,6 +58,8 @@
                       </Children>
                     </ScrollablePanel>
 
+                    <ScrollToSelectedWidget Panel="..\HeroListScrollablePanel" List="..\HeroListScrollablePanel\HeroListClipRect\HeroRows" Request="@ScrollRequest" />
+
                     <ScrollbarWidget Id="HeroListScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" VerticalAlignment="Center" AlignmentAxis="Vertical" Handle="HeroListScrollbarHandle" MinValue="0" MaxValue="100">
                       <Children>
                         <ImageWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="2" HorizontalAlignment="Center" Brush="Encyclopedia.Scrollbar.Flat.Bed" />
