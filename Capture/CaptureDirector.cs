@@ -5,7 +5,13 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using HarmonyLib;
+using TaleWorlds.Engine;
 using TaleWorlds.MountAndBlade;
+using TaleWorlds.MountAndBlade.View.Screens;
+using TaleWorlds.ScreenSystem;
+using Module = TaleWorlds.MountAndBlade.Module;
+using Path = System.IO.Path;
 
 namespace StartAsAnyone
 {
@@ -42,6 +48,7 @@ namespace StartAsAnyone
         }
 
         private static readonly Stopwatch Timer = new Stopwatch();
+        private static readonly Stopwatch SinceVideoSkip = new Stopwatch();
 
         private static Phase _phase = Phase.Disabled;
         private static List<Step> _script = new List<Step>();
@@ -120,6 +127,11 @@ namespace StartAsAnyone
 
         public static void Tick()
         {
+            if (_phase != Phase.Disabled && _phase != Phase.Finished)
+            {
+                SkipVideo();
+            }
+
             switch (_phase)
             {
                 case Phase.WaitingForMainMenu:
@@ -135,6 +147,40 @@ namespace StartAsAnyone
         }
 
         // -- phases ----------------------------------------------------------
+
+        /// <summary>
+        /// Ends the logo and campaign intro the way Esc does, so nobody has to sit at the
+        /// keyboard during a run.
+        /// </summary>
+        private static void SkipVideo()
+        {
+            if (!(ScreenManager.TopScreen is VideoPlaybackScreen screen))
+            {
+                return;
+            }
+
+            // The screen needs a moment to close after its video stops.
+            if (SinceVideoSkip.IsRunning && SinceVideoSkip.Elapsed.TotalSeconds < 0.5)
+            {
+                return;
+            }
+            SinceVideoSkip.Restart();
+
+            try
+            {
+                Traverse fields = Traverse.Create(screen);
+                if (fields.Field("_videoPlaybackState").GetValue<VideoPlaybackState>()?.CanUserSkip == true)
+                {
+                    fields.Field("_videoPlayerView").GetValue<VideoPlayerView>()?.StopVideo();
+                    Log("skipped a video");
+                }
+            }
+            catch (Exception e)
+            {
+                // The video then simply plays to its end.
+                Log("could not skip a video: " + e.Message);
+            }
+        }
 
         private static void TickWaitingForMainMenu()
         {
