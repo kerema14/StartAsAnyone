@@ -59,7 +59,7 @@ namespace StartAsAnyone
             // fields are still null, so navigation stays inert until all three exist.
             Path = new PathScreenVM(_isStoryMode, RefreshNavigation);
             Factions = new FactionScreenVM(RefreshNavigation);
-            Characters = new CharacterScreenVM(RefreshNavigation);
+            Characters = new CharacterScreenVM(Factions, RefreshNavigation);
 
             _ready = true;
             GoTo(Screen.Path);

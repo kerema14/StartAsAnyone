@@ -24,7 +24,8 @@ namespace StartAsAnyone
         private const int RelationRivalThreshold = -30;
         private const int MaxRelatedShown = 10;
 
-        private readonly Action<Hero>? _onNavigate;
+        private readonly Action<Hero> _onNavigate;
+        private readonly Func<Hero, bool> _canNavigate;
         private Hero? _hero;
 
         private HeroViewModel? _heroCharacter;
@@ -47,9 +48,10 @@ namespace StartAsAnyone
         private bool _hasClanStats;
         private bool _hasParty;
 
-        public HeroDetailVM(Action<Hero>? onNavigate = null)
+        public HeroDetailVM(Action<Hero> onNavigate, Func<Hero, bool> canNavigate)
         {
             _onNavigate = onNavigate;
+            _canNavigate = canNavigate;
 
             Traits = new MBBindingList<EncyclopediaTraitItemVM>();
             Skills = new MBBindingList<EncyclopediaSkillVM>();
@@ -268,7 +270,7 @@ namespace StartAsAnyone
                 {
                     // Fall back to no label rather than dropping the relative.
                 }
-                Family.Add(new PortraitTileVM(relative, role, OnTileSelected));
+                Family.Add(TileOf(relative, role));
             }
             OnPropertyChangedWithValue(HasFamily, nameof(HasFamily));
         }
@@ -346,23 +348,20 @@ namespace StartAsAnyone
 
             foreach (var entry in friends.OrderByDescending(e => e.Value).Take(MaxRelatedShown))
             {
-                Friends.Add(new PortraitTileVM(entry.Key, "+" + entry.Value, OnTileSelected));
+                Friends.Add(TileOf(entry.Key, "+" + entry.Value));
             }
             foreach (var entry in rivals.OrderBy(e => e.Value).Take(MaxRelatedShown))
             {
-                Rivals.Add(new PortraitTileVM(entry.Key, entry.Value.ToString(), OnTileSelected));
+                Rivals.Add(TileOf(entry.Key, entry.Value.ToString()));
             }
 
             OnPropertyChangedWithValue(HasFriends, nameof(HasFriends));
             OnPropertyChangedWithValue(HasRivals, nameof(HasRivals));
         }
 
-        private void OnTileSelected(PortraitTileVM tile)
+        private PortraitTileVM TileOf(Hero hero, string subText)
         {
-            if (tile.Hero != null)
-            {
-                _onNavigate?.Invoke(tile.Hero);
-            }
+            return new PortraitTileVM(hero, subText, _canNavigate(hero) ? _ => _onNavigate(hero) : (Action<PortraitTileVM>?)null);
         }
 
         private static string SafeRankText(Hero hero)

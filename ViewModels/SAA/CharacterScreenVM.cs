@@ -30,6 +30,7 @@ namespace StartAsAnyone
             }
         }
 
+        private readonly FactionScreenVM _factions;
         private readonly Action _onSelectionChanged;
         private readonly List<HeroFacts> _facts = new List<HeroFacts>();
         private readonly List<SortOption> _sortOptions = new List<SortOption>();
@@ -52,12 +53,13 @@ namespace StartAsAnyone
 
         public Hero? SelectedHero => _selectedRow?.Hero;
 
-        public CharacterScreenVM(Action onSelectionChanged)
+        public CharacterScreenVM(FactionScreenVM factions, Action onSelectionChanged)
         {
+            _factions = factions;
             _onSelectionChanged = onSelectionChanged;
             Rows = new MBBindingList<HeroRowVM>();
             FilterGroups = new MBBindingList<SAAFilterGroupVM>();
-            _detail = new HeroDetailVM(NavigateTo);
+            _detail = new HeroDetailVM(NavigateTo, factions.CanPick);
 
             SearchPlaceholderText = new TextObject("{=SAA_search}Search by name...").ToString();
             ResetFiltersText = new TextObject("{=SAA_reset_filters}Reset filters").ToString();
@@ -310,9 +312,17 @@ namespace StartAsAnyone
             _onSelectionChanged();
         }
 
-        /// <summary>Clicking a family member or rival jumps to them when they are in the list.</summary>
+        /// <summary>
+        /// Clicking a family member, friend or rival jumps to them, opening their faction's list
+        /// first when they are not in this one.
+        /// </summary>
         private void NavigateTo(Hero hero)
         {
+            if (Rows.All(r => r.Hero != hero) && _factions.SelectFactionOf(hero))
+            {
+                SetCandidates(FactionScreenVM.HeroesOf(_factions.SelectedFaction));
+            }
+
             HeroRowVM? target = Rows.FirstOrDefault(r => r.Hero == hero);
             if (target == null)
             {
@@ -323,6 +333,7 @@ namespace StartAsAnyone
                 ExecuteResetFilters();
             }
             OnRowSelected(target);
+            ScrollRequest++;
         }
 
         public override void OnFinalize()

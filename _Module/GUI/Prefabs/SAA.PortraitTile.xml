@@ -11,22 +11,47 @@
   </Constants>
   <Window>
     <!--DataSource: PortraitTileVM. Used for leaders, family, friends and rivals.-->
-    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Portrait.Width" SuggestedHeight="!Portrait.Height" HorizontalAlignment="Center" Brush="Encyclopedia.SubPage.Element" Command.Click="ExecuteSelect" IsSelected="@IsSelected" UpdateChildrenStates="true">
+    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Portrait.Width" SuggestedHeight="!Portrait.Height" HorizontalAlignment="Center">
       <Children>
 
-        <ImageIdentifierWidget DataSource="{Portrait}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginTop="3" MarginBottom="3" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" />
+        <!--Off for people who cannot be picked, so nothing lights up under the mouse.-->
+        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Encyclopedia.NoAudioButton" Command.Click="ExecuteSelect" IsEnabled="@CanSelect" IsSelected="@IsSelected" UpdateChildrenStates="true">
+          <Children>
 
-        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginTop="3" MarginBottom="3" HorizontalAlignment="Center" DoNotAcceptEvents="true" Sprite="Encyclopedia\portrait_baby" IsVisible="@IsChild" />
+            <!--Alive-->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsHidden="@IsDead" UpdateChildrenStates="true">
+              <Children>
+                <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Encyclopedia.SubPage.Element" />
+                <ImageIdentifierWidget DataSource="{Portrait}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginTop="3" MarginBottom="3" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" />
+              </Children>
+            </Widget>
 
-        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="16" SuggestedHeight="14" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="3" MarginRight="3" DoNotAcceptEvents="true" Sprite="SPGeneral\SPScoreboard\leader_crown_icon" IsVisible="@IsLeader" />
+            <!--Dead: the same in grey, as in the encyclopedia-->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@IsDead" UpdateChildrenStates="true">
+              <Children>
+                <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Encyclopedia.SubPage.Element.Dead" />
+                <ImageIdentifierWidget DataSource="{Portrait}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginTop="3" MarginBottom="3" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" Brush.SaturationFactor="-100" />
+              </Children>
+            </Widget>
 
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" VerticalAlignment="Bottom" PositionYOffset="34" DoNotAcceptEvents="true" Brush="Encyclopedia.SubPage.Element.Name.Text" Brush.TextVerticalAlignment="Top" Text="@NameText" />
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginTop="3" MarginBottom="3" HorizontalAlignment="Center" Sprite="Encyclopedia\portrait_baby" IsVisible="@IsChild" />
 
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!SubText.Height" VerticalAlignment="Bottom" PositionYOffset="60" DoNotAcceptEvents="true" Brush="Encyclopedia.SubPage.Element.Name.Text" Brush.FontSize="17" Brush.FontColor="#C6AC8DFF" Text="@SubText" />
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="16" SuggestedHeight="14" HorizontalAlignment="Right" VerticalAlignment="Top" MarginTop="3" MarginRight="3" Sprite="SPGeneral\SPScoreboard\leader_crown_icon" IsVisible="@IsLeader" />
 
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" VerticalAlignment="Bottom" PositionYOffset="34" Brush="Encyclopedia.SubPage.Element.Name.Text" Brush.TextVerticalAlignment="Top" Text="@NameText" />
+
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!SubText.Height" VerticalAlignment="Bottom" PositionYOffset="60" Brush="Encyclopedia.SubPage.Element.Name.Text" Brush.FontSize="17" Brush.FontColor="#C6AC8DFF" Text="@SubText" />
+
+            <HintWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+
+          </Children>
+        </ButtonWidget>
+
+        <!--The same tooltip for people who cannot be picked: a disabled button gets no hover
+            events, and an enabled one keeps them to itself.-->
         <HintWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
 
       </Children>
-    </ButtonWidget>
+    </Widget>
   </Window>
 </Prefab>

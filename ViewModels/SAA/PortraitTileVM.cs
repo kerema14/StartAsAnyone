@@ -16,6 +16,7 @@ namespace StartAsAnyone
         private string _subText = string.Empty;
         private bool _isLeader;
         private bool _isChild;
+        private bool _isDead;
         private bool _isSelected;
 
         public Hero? Hero { get; }
@@ -31,9 +32,13 @@ namespace StartAsAnyone
             {
                 NameText = hero.Name?.ToString() ?? string.Empty;
                 IsLeader = hero.IsFactionLeader || hero.IsClanLeader;
+                IsDead = !hero.IsAlive;
                 IsChild = FaceGen.GetMaturityTypeWithAge(hero.Age) <= BodyMeshMaturityType.Child;
             }
         }
+
+        /// <summary>False for people who are only shown, like the dead and children.</summary>
+        [DataSourceProperty] public bool CanSelect => _onSelect != null;
 
         public void ExecuteSelect() => _onSelect?.Invoke(this);
 
@@ -74,6 +79,13 @@ namespace StartAsAnyone
         {
             get => _isChild;
             set => SetBool(ref _isChild, value);
+        }
+
+        [DataSourceProperty]
+        public bool IsDead
+        {
+            get => _isDead;
+            set => SetBool(ref _isDead, value);
         }
 
         [DataSourceProperty]

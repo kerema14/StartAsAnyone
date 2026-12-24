@@ -81,6 +81,30 @@ namespace StartAsAnyone
             return heroes?.Where(HeroFacts.IsPlayable) ?? Enumerable.Empty<Hero>();
         }
 
+        /// <summary>Whether a lord is in any of the lists this screen leads to.</summary>
+        public bool CanPick(Hero hero) => HeroFacts.IsPlayable(hero) && TileWith(hero) != null;
+
+        /// <summary>Selects the faction whose list has this lord. False when none does.</summary>
+        public bool SelectFactionOf(Hero hero)
+        {
+            FactionTileVM? tile = TileWith(hero);
+            if (tile == null)
+            {
+                return false;
+            }
+            if (!VisibleFactions.Contains(tile))
+            {
+                ShowTab(kingdoms: _kingdoms.Contains(tile));
+            }
+            OnTileSelected(tile);
+            return true;
+        }
+
+        private FactionTileVM? TileWith(Hero hero)
+        {
+            return _kingdoms.Concat(_minorFactions).FirstOrDefault(tile => HeroesOf(tile.Faction).Contains(hero));
+        }
+
         public void ExecuteSelectKingdomsTab() => ShowTab(kingdoms: true);
 
         public void ExecuteSelectMinorFactionsTab() => ShowTab(kingdoms: false);
