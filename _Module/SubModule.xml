@@ -19,11 +19,11 @@
 	<!-- https://github.com/BUTR/Bannerlord.BUTRLoader#for-modders -->
 	<DependedModuleMetadatas>
 		<DependedModuleMetadata id="Bannerlord.Harmony" order="LoadBeforeThis" version="v$harmonyversion$" />
-		<DependedModuleMetadata id="Native" order="LoadBeforeThis" version="v1.4.8" />
-		<DependedModuleMetadata id="SandBoxCore" order="LoadBeforeThis" version="v1.4.8" />
-		<DependedModuleMetadata id="Sandbox" order="LoadBeforeThis" version="v1.4.8" />
-		<DependedModuleMetadata id="StoryMode" order="LoadBeforeThis" version="v1.4.8" />
-		<DependedModuleMetadata id="CustomBattle" order="LoadBeforeThis" version="v1.4.8" />
+		<DependedModuleMetadata id="Native" order="LoadBeforeThis" version="v1.5.7" />
+		<DependedModuleMetadata id="SandBoxCore" order="LoadBeforeThis" version="v1.5.7" />
+		<DependedModuleMetadata id="Sandbox" order="LoadBeforeThis" version="v1.5.7" />
+		<DependedModuleMetadata id="StoryMode" order="LoadBeforeThis" version="v1.5.7" />
+		<DependedModuleMetadata id="CustomBattle" order="LoadBeforeThis" version="v1.5.7" />
 		<DependedModuleMetadata id="NavalDLC" order="LoadBeforeThis" optional="true" />
 	</DependedModuleMetadatas>
 	<SubModules>

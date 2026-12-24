@@ -53,7 +53,8 @@ namespace StartAsAnyone
         {
             base.OnNewGameCreated(game, initializerObject);
             SubModule.heroToBeSet = Hero.MainHero;
-            GameVersionShim.ListenCharacterCreationIsOver(this, setHeroAge);
+            // kerema: shim's gone, 1.5 only now. we dont need the index it passes
+            CampaignEvents.OnCharacterCreationIsOverEvent.AddNonSerializedListener(this, _ => setHeroAge());
             CampaignEvents.OnCharacterCreationInitializedEvent.AddNonSerializedListener(this, addSAAStageAction);
         }
 

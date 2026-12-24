@@ -31,7 +31,7 @@ namespace StartAsAnyone
 
         private static PlayerLook? _lookBeforePreview;
 
-        /// <summary>Remembers the player's choice. Nothing permanent happens until the campaign starts.</summary>
+        /// <summary>Remembers the player's choice. Safe to call only with a real hero. Nothing permanent happens until the campaign starts.</summary>
         public static void Apply(Hero? hero)
         {
             if (hero == null)

@@ -64,7 +64,7 @@ namespace StartAsAnyone
 
     // 1.5 start types are for a fresh character. on a takeover they wipe the lords inventory and pile
     // gold/troops/fiefs on top. war sails has its own handler (fleet admiral, merchant venturer,
-    // personal ship) so both get skipped. neither exists on 1.4
+    // personal ship) so both get skipped.
     // kerema: its silent rn, a message saying it got skipped would be nice
     [HarmonyPatch]
     static class SkipStartType
