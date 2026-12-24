@@ -123,7 +123,7 @@
 														<!--The dividers collapse their grid when clicked and hide while it is empty.-->
 														<!--Family-->
 														<EncyclopediaDivider Id="FamilyDivider" MarginTop="22" Parameter.Title="@FamilyText" Parameter.ItemList="..\FamilyGrid" GamepadNavigationIndex="0" />
-														<NavigatableGridWidget Id="FamilyGrid" DataSource="{Family}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="110" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
+														<NavigatableGridWidget Id="FamilyGrid" DataSource="{Family}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="130" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<SAA.PortraitTile />
 															</ItemTemplate>
@@ -143,14 +143,14 @@
 														</NavigatableGridWidget>
 														<!--Friends-->
 														<EncyclopediaDivider Id="FriendsDivider" MarginTop="22" Parameter.Title="@FriendsText" Parameter.ItemList="..\FriendsGrid" GamepadNavigationIndex="0" />
-														<NavigatableGridWidget Id="FriendsGrid" DataSource="{Friends}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="110" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
+														<NavigatableGridWidget Id="FriendsGrid" DataSource="{Friends}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="130" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<SAA.PortraitTile />
 															</ItemTemplate>
 														</NavigatableGridWidget>
 														<!--Rivals-->
 														<EncyclopediaDivider Id="RivalsDivider" MarginTop="22" Parameter.Title="@RivalsText" Parameter.ItemList="..\RivalsGrid" GamepadNavigationIndex="0" />
-														<NavigatableGridWidget Id="RivalsGrid" DataSource="{Rivals}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="110" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
+														<NavigatableGridWidget Id="RivalsGrid" DataSource="{Rivals}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="130" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<SAA.PortraitTile />
 															</ItemTemplate>
