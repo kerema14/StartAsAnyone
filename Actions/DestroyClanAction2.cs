@@ -60,18 +60,21 @@ public static class DestroyClanAction2
 
         if (!destroyedClan.Settlements.IsEmpty())
         {
+            // Only happens when another mod gave the player's clan a fief before the campaign started.
             Clan clan = FactionHelper.ChooseHeirClanForFiefs(destroyedClan);
             foreach (Settlement item2 in destroyedClan.Settlements.ToList())
             {
                 if (item2.IsTown || item2.IsCastle)
                 {
-                    Hero randomElementWithPredicate = clan.AliveLords.GetRandomElementWithPredicate((Hero x) => !x.IsChild && x.IsAlive);
+                    Hero randomElementWithPredicate = clan.AliveLords.GetRandomElementWithPredicate((Hero x) => !x.IsChild && x.IsAlive) ?? Hero.MainHero;
                     ChangeOwnerOfSettlementAction.ApplyByDestroyClan(item2, randomElementWithPredicate);
                 }
             }
         }
 
-        
+        // Without this every faction the old clan was at war with keeps it on its enemy list.
+        AccessTools.Method(typeof(FactionManager), "RemoveFactionsFromCampaignWars")
+            ?.Invoke(FactionManager.Instance, new object[] { destroyedClan });
         if (destroyedClan.Kingdom != null)
         {
             ChangeKingdomAction.ApplyByLeaveKingdomByClanDestruction(destroyedClan);
