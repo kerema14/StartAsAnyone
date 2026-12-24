@@ -51,7 +51,7 @@ namespace StartAsAnyone
         private bool _canResetFilters;
         private int _sortIndex;
         private int _scrollRequest;
-        private bool _isFilterPanelOpen = true;
+        private bool _isFilterPanelCollapsed;
         private int _activeFilterCount;
         private HintViewModel? _filterPanelHint;
 
@@ -288,14 +288,13 @@ namespace StartAsAnyone
 
         public void ExecuteToggleFilterPanel()
         {
-            IsFilterPanelOpen = !IsFilterPanelOpen;
-            OnPropertyChangedWithValue(DetailWidth, nameof(DetailWidth));
+            IsFilterPanelCollapsed = !IsFilterPanelCollapsed;
             RefreshFilterPanelHint();
         }
 
         private void RefreshFilterPanelHint()
         {
-            TextObject text = IsFilterPanelOpen
+            TextObject text = !IsFilterPanelCollapsed
                 ? new TextObject("{=SAA_hide_filters}Hide search and filters")
                 : ActiveFilterCount == 0
                     ? new TextObject("{=SAA_show_filters}Show search and filters")
@@ -457,19 +456,12 @@ namespace StartAsAnyone
             set => SetInt(ref _scrollRequest, value);
         }
 
-        /// <summary>False once the player has collapsed the search and filters.</summary>
         [DataSourceProperty]
-        public bool IsFilterPanelOpen
+        public bool IsFilterPanelCollapsed
         {
-            get => _isFilterPanelOpen;
-            set => SetBool(ref _isFilterPanelOpen, value);
+            get => _isFilterPanelCollapsed;
+            set => SetBool(ref _isFilterPanelCollapsed, value);
         }
-
-        /// <summary>
-        /// The list only holds a name, a clan and one number, so most of the width goes to the
-        /// character panel. It also gets half of what the collapsed filters leave.
-        /// </summary>
-        [DataSourceProperty] public float DetailWidth => IsFilterPanelOpen ? 980f : 1130f;
 
         /// <summary>Ticked filters, plus one for a search.</summary>
         [DataSourceProperty]
