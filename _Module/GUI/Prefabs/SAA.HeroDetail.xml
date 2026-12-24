@@ -132,13 +132,14 @@
 														<EncyclopediaDivider Id="FiefsDivider" MarginTop="22" Parameter.Title="@FiefsText" Parameter.ItemList="..\FiefsGrid" GamepadNavigationIndex="0" />
 														<NavigatableGridWidget Id="FiefsGrid" DataSource="{Fiefs}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="140" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
-																<ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="90" Brush="Encyclopedia.SubPage.Element" Command.Click="ExecuteLink">
+																<!--Only shown, so no button: nothing here should look clickable.-->
+																<BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="90" Brush="Encyclopedia.SubPage.Element">
 																	<Children>
-																		<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="80" SuggestedHeight="80" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="@FileName" />
-																		<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Top" PositionYOffset="95" Brush="Encyclopedia.SubPage.Element.Name.Text" Brush.FontSize="18" Text="@NameText" />
+																		<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="80" SuggestedHeight="80" HorizontalAlignment="Center" VerticalAlignment="Center" DoNotAcceptEvents="true" Sprite="@FileName" />
+																		<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Top" PositionYOffset="95" DoNotAcceptEvents="true" Brush="Encyclopedia.SubPage.Element.Name.Text" Brush.FontSize="18" Text="@NameText" />
 																		<HintWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
 																	</Children>
-																</ButtonWidget>
+																</BrushWidget>
 															</ItemTemplate>
 														</NavigatableGridWidget>
 														<!--Friends-->
