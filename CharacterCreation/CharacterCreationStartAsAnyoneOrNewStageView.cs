@@ -133,7 +133,17 @@ namespace StartAsAnyone
 
         public override void NextStage() => _affirmativeAction();
 
-        public override void PreviousStage() => Game.Current.GameStateManager.PopState(0);
+        public override void PreviousStage()
+        {
+            if (SubModule.stageIndex > 0)
+            {
+                _negativeAction();
+            }
+            else
+            {
+                Game.Current.GameStateManager.PopState(0);
+            }
+        }
 
         public override int GetVirtualStageCount() => 1;
 
