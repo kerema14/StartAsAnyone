@@ -16,13 +16,14 @@
         <string id="zNtAJNcNF" text="No one" />
         <string id="rMvK6r195" text="Absolutely no one" /> <!-- practically not used -->
         <string id="nYUmgcTKc" text="Continue to select non kingdom clans" />
-        <string id="CJFeItmnG" text="Create a New Character" />
+        <string id="CJFeItmnG" text="Create New Character" />
         <string id="AHA80TyDA" text="Start as an existing Hero" />
         <string id="xWS4WB54I" text="Next" />
         <string id="SAA_age_adult" text="Adult (30 to 50)" />
         <string id="SAA_age_veteran" text="Veteran (50 and over)" />
         <string id="SAA_age_young" text="Young (under 30)" />
         <string id="SAA_begin" text="Begin" />
+        <string id="SAA_cannot_vote" text="You are not the clan leader, so you can't vote" />
         <string id="SAA_card_existing" text="Take over any living lord or lady in Calradia. Their clan, fiefs, army and relationships become yours." />
         <string id="SAA_card_new" text="The standard beginning. Build your own backstory and rise from nothing." />
         <string id="SAA_clan_tier" text="Clan tier" />
@@ -57,7 +58,7 @@
         <string id="SAA_sort_gold" text="Gold" />
         <string id="SAA_sort_level" text="Level" />
         <string id="SAA_sort_name" text="Name" />
-        <string id="SAA_sort_renown" text="Renown" />
+        <string id="SAA_sort_renown" text="Clan renown" />
         <string id="SAA_sort_skill" text="Best skill" />
         <string id="SAA_sort_tier" text="Clan tier" />
         <string id="SAA_start_type_skipped" text="The start type you picked only works for a new character, so it was skipped." />

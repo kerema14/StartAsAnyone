@@ -65,7 +65,7 @@
                     <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="20" StackLayout.LayoutMethod="HorizontalRightToLeft">
                       <Children>
                         <Standard.DropdownWithHorizontalControl Parameter.IsFlatDesign="false" Parameter.ShowNextAndPrevious="true" Parameter.IsCustomWidth="false" Parameter.CustomWidth="150" Parameter.SelectorDataSource="{SortSelection}" UpdateChildrenStates="true" GamepadNavigationIndex="0" />
-                        <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginRight="10" MarginTop="5" Brush="Standard.DropdownItem.Text" Text="Sort by" />
+                        <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginRight="10" MarginTop="5" Brush="Standard.DropdownItem.Text" Text="@SortByLabel" />
                       </Children>
                     </ListPanel>
                   </Children>

@@ -50,7 +50,7 @@ namespace StartAsAnyone
         {
             if (PlayerRank.FollowsAnotherLeader && __instance.OptionHint != null)
             {
-                __instance.OptionHint.HintText = new TextObject("You are not the clan leader, so you can't vote");
+                __instance.OptionHint.HintText = new TextObject("{=SAA_cannot_vote}You are not the clan leader, so you can't vote");
             }
         }
     }
