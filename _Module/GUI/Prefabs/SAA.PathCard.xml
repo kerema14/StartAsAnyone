@@ -21,7 +21,7 @@
   <Window>
     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" >
       <Children>
-        <Widget HeightSizePolicy="StretchToParent" WidthSizePolicy="Fixed" SuggestedWidth="500" MarginRight="!CardMarginRight" MarginLeft="!CardMarginLeft" HorizontalAlignment="!ButtonAlignment" >
+        <Widget HeightSizePolicy="CoverChildren" WidthSizePolicy="Fixed" SuggestedWidth="500" MarginRight="!CardMarginRight" MarginLeft="!CardMarginLeft" HorizontalAlignment="!ButtonAlignment" VerticalAlignment="Center">
           <Children>
             <!--DataSource: PathCardVM-->
             <ButtonWidget DoNotPassEventsToChildren="true" VisualDefinition="CardVisualDef" HorizontalAlignment="Center" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="580" MarginLeft="25" MarginRight="25" VerticalAlignment="Center" Brush="FaceGen.Generic.Button" Brush.GlobalAlphaFactor="0.35" Command.Click="ExecuteSelect" IsSelected="@IsSelected" IsDisabled="@IsDisabled" UpdateChildrenStates="true" GamepadNavigationIndex="0">
@@ -45,11 +45,12 @@
                   </Children>
                 </ListPanel>
 
-                <!--Reason this option is unavailable, if any-->
-                <HintWidget DataSource="{DisabledHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
-
               </Children>
             </ButtonWidget>
+
+            <!--Reason this option is unavailable, if any. Beside the button, because the game
+                sends no hover events to a disabled widget or anything inside it.-->
+            <HintWidget DataSource="{DisabledHint}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
           </Children>
         </Widget>
       </Children>
