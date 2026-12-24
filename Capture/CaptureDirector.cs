@@ -6,6 +6,9 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using HarmonyLib;
+using SandBox;
+using SandBox.AdvancedStartOptions;
+using TaleWorlds.CampaignSystem;
 using TaleWorlds.Engine;
 using TaleWorlds.MountAndBlade;
 using TaleWorlds.MountAndBlade.View.Screens;
@@ -199,7 +202,7 @@ namespace StartAsAnyone
             Log("starting a new campaign via initial state option '" + id + "'");
             try
             {
-                Module.CurrentModule.ExecuteInitialStateOptionWithId(id);
+                StartCampaign(id);
             }
             catch (Exception e)
             {
@@ -209,6 +212,21 @@ namespace StartAsAnyone
 
             _phase = Phase.WaitingForStage;
             StartDelay(TimeSpan.Zero);
+        }
+
+        private static void StartCampaign(string id)
+        {
+            if (id != "SandBoxNewGame")
+            {
+                Module.CurrentModule.ExecuteInitialStateOptionWithId(id);
+                return;
+            }
+
+            // Since 1.5 the menu entry only opens the start options window and waits there for
+            // a click, so start with the default options ourselves.
+            AdvancedStartOptions options = AdvancedStartOptionsManager.CreateCampaignStartOptions();
+            MBGameManager.StartNewGame(new SandBoxGameManager(
+                () => new Campaign(CampaignGameMode.Campaign, options.GetChangedOptions())));
         }
 
         private static void TickWaitingForStage()

@@ -39,6 +39,10 @@ Each of these looks identical to the game simply hanging:
 - **A forced kill arms a modal "Safe Mode" prompt on the _next_ launch**, which silently blocks
   all module loading. Answer "No", and shut down with `CloseMainWindow` rather than killing. The
   harness does both.
+- **A changed mod list opens a modal "Mod change detected" prompt**, which blocks loading until OK
+  is clicked. The harness clicks it.
+- **The Sandbox menu entry only opens the start options window since 1.5**, and waits there. The
+  harness starts the campaign with the default options instead.
 - **`LauncherData.xml` is read by the launcher, not the game.** Module selection has to come from
   the `_MODULES_` argument, with working directory `bin\Win64_Shipping_Client`.
 

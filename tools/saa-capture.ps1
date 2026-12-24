@@ -39,8 +39,9 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # Win32 helper for dismissing the engine's native dialogs. After any unclean shutdown the
-# game opens a modal "Safe Mode" prompt that blocks module loading entirely, and a run that
-# hits it looks identical to a hang from the outside.
+# game opens a modal "Safe Mode" prompt, and after a change of mod list a "Mod change detected"
+# one. Both block module loading entirely, and a run that hits one looks identical to a hang
+# from the outside.
 try {
     Add-Type @'
 using System;
@@ -173,6 +174,11 @@ try {
                 Write-Host '==> dismissed the Safe Mode prompt (previous run shut down uncleanly)' -ForegroundColor Yellow
                 $safeModeSeen = $true
             }
+        }
+
+        # Shown when the mod list differs from the last launch; nothing loads until it is closed.
+        if ([SaaDialog]::Click('Mod change detected', 'OK')) {
+            Write-Host '==> dismissed the "Mod change detected" prompt' -ForegroundColor Yellow
         }
 
         if (Test-Path $log) {
