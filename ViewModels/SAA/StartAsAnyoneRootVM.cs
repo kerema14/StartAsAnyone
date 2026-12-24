@@ -1,5 +1,4 @@
 using System;
-using StoryMode;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.CharacterCreationContent;
 using TaleWorlds.CampaignSystem.GameState;
@@ -48,10 +47,13 @@ namespace StartAsAnyone
             TextObject negativeActionText)
             : base(characterCreationManager, affirmativeAction, affirmativeActionText, negativeAction, negativeActionText)
         {
-            _isStoryMode = Game.Current?.GameType is CampaignStoryMode;
+            _isStoryMode = IsStoryModeCampaign();
 
+            SubModule.stageIndex = characterCreationManager.GetIndexOfCurrentStage();
             SubModule.startAsAnyone = false;
             SubModule.heroInit = false;
+            // We also get here by backing out of the last stage.
+            StartAsAnyoneApplier.UndoPreview();
 
             // The child constructors call back into RefreshNavigation while the later
             // fields are still null, so navigation stays inert until all three exist.
@@ -61,6 +63,20 @@ namespace StartAsAnyone
 
             _ready = true;
             GoTo(Screen.Path);
+        }
+
+        // Compared by name: naming the type in code would stop the mod from loading when the
+        // StoryMode module is switched off.
+        private static bool IsStoryModeCampaign()
+        {
+            for (Type? type = Game.Current?.GameType?.GetType(); type != null; type = type.BaseType)
+            {
+                if (type.FullName == "StoryMode.CampaignStoryMode")
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         // -- navigation ------------------------------------------------------

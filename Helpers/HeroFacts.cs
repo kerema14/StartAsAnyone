@@ -123,7 +123,8 @@ namespace StartAsAnyone
             return result;
         }
 
-        private static bool IsPlayable(Hero? hero)
+        /// <summary>Heroes this mod is willing to hand the player.</summary>
+        internal static bool IsPlayable(Hero? hero)
         {
             return hero != null
                 && hero.IsAlive
@@ -132,7 +133,9 @@ namespace StartAsAnyone
                 // Children carry Occupation.Lord from birth, so they reach here. They cannot
                 // lead anything, and the character tableau has no adult body to build for them.
                 && !hero.IsChild
+                // The player's own clan is removed on a takeover, so nobody in it can be picked.
                 && hero.Clan != null
+                && hero.Clan != Clan.PlayerClan
                 && hero.CharacterObject != null
                 && hero != Hero.MainHero;
         }

@@ -1,13 +1,14 @@
 using System;
-using System.Reflection;
+using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using Helpers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.Naval;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
-using TaleWorlds.Library;
 
 namespace StartAsAnyone
 {
@@ -18,7 +19,22 @@ namespace StartAsAnyone
     /// </summary>
     public static class StartAsAnyoneApplier
     {
-        /// <summary>Commits the player's choice. Safe to call only with a real hero.</summary>
+        /// <summary>What the main hero looked like before the last screen borrowed the lord's look.</summary>
+        private sealed class PlayerLook
+        {
+            public Hero Player = null!;
+            public Equipment BattleEquipment = null!;
+            public StaticBodyProperties BodyProperties;
+            public CampaignTime BirthDay;
+            public float Weight;
+            public float Build;
+            public bool IsFemale;
+            public int Race;
+        }
+
+        private static PlayerLook? _lookBeforePreview;
+
+        /// <summary>Remembers the player's choice. Safe to call only with a real hero. Nothing permanent happens until the campaign starts.</summary>
         public static void Apply(Hero? hero)
         {
             if (hero == null)
@@ -26,19 +42,78 @@ namespace StartAsAnyone
                 return;
             }
 
+            UndoPreview();
             SubModule.heroToBeSet = hero;
             SubModule.startAsAnyone = true;
-
-            SpawnParty(hero);
-            CopyMountedEquipment(hero);
-            CopyCharacterObject(hero);
+            Guard.Try("preview", () => ShowLordInPreview(hero));
         }
 
-        private static void SpawnParty(Hero hero)
+        // The options screen draws the main hero, so the main hero wears the lord's look until the
+        // campaign starts. UndoPreview takes it off again when the player backs out.
+        private static void ShowLordInPreview(Hero lord)
         {
-            if (hero.PartyBelongedTo != null || hero.Clan == null)
+            Hero player = Hero.MainHero;
+            if (player?.CharacterObject == null || lord.CharacterObject == null)
             {
                 return;
+            }
+
+            _lookBeforePreview = new PlayerLook
+            {
+                Player = player,
+                BattleEquipment = player.BattleEquipment,
+                BodyProperties = player.StaticBodyProperties,
+                BirthDay = player.BirthDay,
+                Weight = player.Weight,
+                Build = player.Build,
+                IsFemale = player.IsFemale,
+                Race = player.CharacterObject.Race
+            };
+            WearLook(player, lord.BattleEquipment.Clone(), lord.StaticBodyProperties, lord.BirthDay,
+                lord.Weight, lord.Build, lord.IsFemale, lord.CharacterObject.Race);
+        }
+
+        public static void UndoPreview()
+        {
+            PlayerLook? look = _lookBeforePreview;
+            _lookBeforePreview = null;
+            // A different main hero means a different campaign; leave that one alone.
+            if (look == null || look.Player != Hero.MainHero)
+            {
+                return;
+            }
+
+            WearLook(look.Player, look.BattleEquipment, look.BodyProperties, look.BirthDay,
+                look.Weight, look.Build, look.IsFemale, look.Race);
+        }
+
+        private static void WearLook(Hero player, Equipment battleEquipment, StaticBodyProperties bodyProperties,
+            CampaignTime birthDay, float weight, float build, bool isFemale, int race)
+        {
+            AccessTools.Property(typeof(Hero), "_battleEquipment")?.SetValue(player, battleEquipment);
+            player.StaticBodyProperties = bodyProperties;
+            player.SetBirthDay(birthDay);
+            player.Weight = weight;
+            player.Build = build;
+            AccessTools.Property(typeof(Hero), nameof(Hero.IsFemale))?.SetValue(player, isFemale);
+            player.CharacterObject.Race = race;
+        }
+
+        /// <summary>
+        /// Gives a lord who leads no party one of their own. Whenever this gives up, the game
+        /// still creates an empty party for the player.
+        /// </summary>
+        internal static void SpawnParty(Hero hero)
+        {
+            MobileParty? currentParty = hero.PartyBelongedTo;
+            if (currentParty != null)
+            {
+                if (currentParty.LeaderHero == hero)
+                {
+                    return;
+                }
+                // Otherwise the campaign would start with the player as a passenger.
+                currentParty.MemberRoster.AddToCounts(hero.CharacterObject, -1);
             }
 
             if (hero.GovernorOf != null)
@@ -46,6 +121,46 @@ namespace StartAsAnyone
                 ChangeGovernorAction.RemoveGovernorOf(hero);
             }
 
+            Clan? clan = hero.Clan;
+            if ((clan?.IsRebelClan == true ? clan.Culture?.RebelsPartyTemplate : clan?.DefaultPartyTemplate) == null)
+            {
+                return;
+            }
+
+            MobileParty? party = SpawnNearHome(hero);
+            if (party != null)
+            {
+                Guard.Try("starting ships", () => GiveShips(party, hero));
+            }
+        }
+
+        /// <summary>
+        /// War Sails lords buy their ships while the campaign is being set up, so a party created
+        /// now has none. Without War Sails the ideal ship count is zero and nothing happens.
+        /// </summary>
+        private static void GiveShips(MobileParty party, Hero hero)
+        {
+            int shipsLeft = Campaign.Current.Models.PartyShipLimitModel.GetIdealShipNumber(party);
+            if (shipsLeft <= 0 || party.Ships.Count > 0 || hero.Culture?.AvailableShipHulls == null)
+            {
+                return;
+            }
+
+            List<ShipHull> warships = hero.Culture.AvailableShipHulls
+                .Where(hull => hull != null && !hull.IsTradeShip && hull.TotalCrewCapacity > 0)
+                .OrderBy(hull => hull.TotalCrewCapacity)
+                .ToList();
+            int menAshore = party.MemberRoster.TotalManCount;
+            for (; warships.Count > 0 && shipsLeft > 0 && menAshore > 0; shipsLeft--)
+            {
+                ShipHull hull = warships.FirstOrDefault(h => h.TotalCrewCapacity >= menAshore) ?? warships.Last();
+                ChangeShipOwnerAction.ApplyByMobilePartyCreation(party.Party, new Ship(hull));
+                menAshore -= hull.TotalCrewCapacity;
+            }
+        }
+
+        private static MobileParty? SpawnNearHome(Hero hero)
+        {
             // Landless clans start next to a kinsman rather than in a stranger's town.
             if (hero.Clan.Kingdom == null)
             {
@@ -53,8 +168,7 @@ namespace StartAsAnyone
                 {
                     if (kin?.PartyBelongedTo != null)
                     {
-                        MobilePartyHelper.SpawnLordParty(hero, kin.PartyBelongedTo.Position, 30f);
-                        return;
+                        return MobilePartyHelper.SpawnLordParty(hero, kin.PartyBelongedTo.Position, 30f);
                     }
                 }
             }
@@ -62,13 +176,11 @@ namespace StartAsAnyone
             Settlement? home = hero.HomeSettlement;
             if (home != null && home.MapFaction == hero.MapFaction)
             {
-                MobilePartyHelper.SpawnLordParty(hero, home);
-                return;
+                return MobilePartyHelper.SpawnLordParty(hero, home);
             }
             if (hero.MapFaction?.FactionMidSettlement != null)
             {
-                MobilePartyHelper.SpawnLordParty(hero, hero.MapFaction.FactionMidSettlement);
-                return;
+                return MobilePartyHelper.SpawnLordParty(hero, hero.MapFaction.FactionMidSettlement);
             }
 
             Settlement? fallback = null;
@@ -81,43 +193,7 @@ namespace StartAsAnyone
                 }
             }
             fallback ??= Settlement.All?.GetRandomElement<Settlement>();
-            if (fallback != null)
-            {
-                MobilePartyHelper.SpawnLordParty(hero, fallback);
-            }
-        }
-
-        private static void CopyCharacterObject(Hero hero)
-        {
-            if (hero.CharacterObject == null || Hero.MainHero == null)
-            {
-                return;
-            }
-
-            MethodInfo? setCharacterObject = AccessTools.Method(typeof(Hero), "SetCharacterObject");
-            if (setCharacterObject == null)
-            {
-                // Game update moved the method; the rest of the flow still works.
-                return;
-            }
-            CharacterObject character = CharacterObject.CreateFrom(hero.CharacterObject, null);
-            setCharacterObject.Invoke(Hero.MainHero, new object[] { character });
-            Hero.MainHero.StaticBodyProperties = hero.StaticBodyProperties;
-        }
-
-        private static void CopyMountedEquipment(Hero hero)
-        {
-            if (hero.CharacterObject == null || !hero.CharacterObject.HasMount() || Hero.MainHero == null)
-            {
-                return;
-            }
-
-            PropertyInfo? battleEquipment = typeof(Hero).GetProperty(
-                "_battleEquipment", BindingFlags.NonPublic | BindingFlags.Instance);
-            if (battleEquipment?.CanWrite == true)
-            {
-                battleEquipment.SetValue(Hero.MainHero, hero.BattleEquipment.Clone());
-            }
+            return fallback != null ? MobilePartyHelper.SpawnLordParty(hero, fallback) : null;
         }
     }
 }

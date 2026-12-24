@@ -11,10 +11,12 @@ namespace StartAsAnyone
     {
         private static readonly Harmony _harmony = new Harmony("com.kerema14.startasanyone");
         private static bool _isInitialized = false;
-        public static Hero heroToBeSet;
+        public static Hero? heroToBeSet;
         public static bool heroInit;
         public static CampaignTime heroBirthday;
         public static bool startAsAnyone;
+        // Where our stage sits. Not always first: another mod may add a stage before it.
+        internal static int stageIndex;
         internal static float heroWeight;
         internal static float heroBuild;
         internal static StaticBodyProperties heroStaticBodyProperties;
@@ -52,8 +54,12 @@ namespace StartAsAnyone
         public override void OnNewGameCreated(Game game, object initializerObject)
         {
             base.OnNewGameCreated(game, initializerObject);
-            SubModule.heroToBeSet = Hero.MainHero;
-            CampaignEvents.OnCharacterCreationIsOverEvent.AddNonSerializedListener(this, setHeroAge);
+            // These are static, so a takeover in the previous campaign is still remembered here.
+            heroToBeSet = null;
+            startAsAnyone = false;
+            heroInit = false;
+            stageIndex = 0;
+            CampaignEvents.OnCharacterCreationIsOverEvent.AddNonSerializedListener(this, _ => setHeroAge());
             CampaignEvents.OnCharacterCreationInitializedEvent.AddNonSerializedListener(this, addSAAStageAction);
         }
 

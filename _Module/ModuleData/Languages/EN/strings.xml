@@ -57,6 +57,7 @@
         <string id="SAA_sort_renown" text="Renown" />
         <string id="SAA_sort_skill" text="Best skill" />
         <string id="SAA_sort_tier" text="Clan tier" />
+        <string id="SAA_start_type_skipped" text="The start type you picked only works for a new character, so it was skipped." />
         <string id="SAA_status_fief" text="Holds a fief" />
         <string id="SAA_status_landless" text="Landless" />
         <string id="SAA_status_married" text="Married" />

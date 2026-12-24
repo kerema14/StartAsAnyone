@@ -76,7 +76,7 @@ namespace StartAsAnyone
             Rows.Clear();
             foreach (HeroFacts facts in _facts)
             {
-                Rows.Add(new HeroRowVM(facts, OnRowSelected));
+                Guard.Try("row of " + facts.Hero.StringId, () => Rows.Add(new HeroRowVM(facts, OnRowSelected)));
             }
 
             BuildFilterGroups();
