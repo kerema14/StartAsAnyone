@@ -32,6 +32,10 @@ param(
     # Leave the game running after the last shot so the screens can be poked at by hand.
     [switch] $KeepOpen,
 
+    # Shoot the pictures for the Nexus and Steam pages (well-known lords, full resolution)
+    # instead of the test walk.
+    [switch] $Page,
+
     # Shots are downscaled to this width. Full 1080p is more detail than judging layout needs.
     [int] $MaxWidth = 1600
 )
@@ -72,6 +76,7 @@ public static class SaaDialog {
 
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repo '.saa-shots' }
+if ($Page -and -not $PSBoundParameters.ContainsKey('MaxWidth')) { $MaxWidth = 1920 }
 
 $game = $env:BANNERLORD_GAME_DIR
 if (-not $game) { throw 'BANNERLORD_GAME_DIR is not set.' }
@@ -113,12 +118,14 @@ Remove-Item $breadcrumb -Force -ErrorAction SilentlyContinue
 # Expire a little after our own timeout so a killed run disarms itself regardless.
 $expiry = (Get-Date).ToUniversalTime().AddSeconds($TimeoutSeconds + 600).ToString('yyyy-MM-ddTHH:mm:ssZ')
 if ($KeepOpen) { $keep = '1' } else { $keep = '0' }
+if ($Page) { $script = 'page' } else { $script = 'test' }
 $lines = @(
     '# Written by tools/saa-capture.ps1; deleted when the run ends.',
     'enabled=1',
     "out=$OutputDirectory",
     "settle_ms=$SettleMs",
     "keep_open=$keep",
+    "script=$script",
     'state_option=Sandbox',
     "expires_utc=$expiry"
 )
@@ -232,7 +239,16 @@ foreach ($raw in @(Get-ChildItem $OutputDirectory -Filter '*.bmp' -ErrorAction S
         $gfx = [Drawing.Graphics]::FromImage($canvas)
         $gfx.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
         $gfx.DrawImage($img, 0, 0, $w, $h)
-        $canvas.Save((Join-Path $OutputDirectory ($raw.BaseName + '.png')), [Drawing.Imaging.ImageFormat]::Png)
+        if ($Page) {
+            # JPEG, because Steam only takes pictures under 1 MB.
+            $quality = New-Object Drawing.Imaging.EncoderParameters 1
+            $quality.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), 92L
+            $jpeg = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+            $canvas.Save((Join-Path $OutputDirectory ($raw.BaseName + '.jpg')), $jpeg, $quality)
+        }
+        else {
+            $canvas.Save((Join-Path $OutputDirectory ($raw.BaseName + '.png')), [Drawing.Imaging.ImageFormat]::Png)
+        }
         $gfx.Dispose(); $canvas.Dispose(); $img.Dispose()
         Remove-Item $raw.FullName -Force -ErrorAction SilentlyContinue
     }
@@ -258,7 +274,7 @@ else {
     Write-Host '    Release drops Capture/** entirely. Re-run without -SkipBuild to redeploy Debug.' -ForegroundColor Yellow
 }
 
-$shots = @(Get-ChildItem $OutputDirectory -Filter '*.png' -ErrorAction SilentlyContinue | Sort-Object Name)
+$shots = @(Get-ChildItem $OutputDirectory -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.png', '.jpg' } | Sort-Object Name)
 Write-Host "==> $($shots.Count) screenshot(s) in $OutputDirectory" -ForegroundColor Cyan
 $shots | ForEach-Object { "   $($_.Name)  $([math]::Round($_.Length / 1KB))KB" }
 

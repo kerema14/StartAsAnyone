@@ -26,6 +26,7 @@ namespace StartAsAnyone
             OutputDirectory = Read(settings, "out", "SAA_CAPTURE_OUT") ?? string.Empty;
             StateOptionId = Read(settings, "state_option", "SAA_CAPTURE_STATE_OPTION") ?? "Sandbox";
             KeepOpen = Read(settings, "keep_open", "SAA_CAPTURE_KEEP_OPEN") == "1";
+            IsPageRun = Read(settings, "script", "SAA_CAPTURE_SCRIPT") == "page";
             SettleDelay = TimeSpan.FromMilliseconds(ReadInt(settings, "settle_ms", "SAA_CAPTURE_SETTLE_MS", 1200));
 
             // Without an output directory there is nothing to capture, so treat that as "off"
@@ -53,6 +54,9 @@ namespace StartAsAnyone
 
         /// <summary>Leave the game running after the last shot instead of quitting.</summary>
         public static bool KeepOpen { get; }
+
+        /// <summary>Shoot the pictures for the mod pages instead of the test walk.</summary>
+        public static bool IsPageRun { get; }
 
         /// <summary>How long to let the UI settle after an interaction before shooting.</summary>
         public static TimeSpan SettleDelay { get; }

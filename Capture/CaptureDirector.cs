@@ -38,16 +38,20 @@ namespace StartAsAnyone
 
         private sealed class Step
         {
-            public Step(string label, Action? action)
+            public Step(string label, Action? action, double extraSeconds = 0)
             {
                 Label = label;
                 Action = action;
+                Extra = TimeSpan.FromSeconds(extraSeconds);
             }
 
             public string Label { get; }
 
             /// <summary>Ran before the shot; null means "shoot the screen as it already is".</summary>
             public Action? Action { get; }
+
+            /// <summary>Waited on top of the usual settle delay.</summary>
+            public TimeSpan Extra { get; }
         }
 
         private static readonly Stopwatch Timer = new Stopwatch();
@@ -113,7 +117,14 @@ namespace StartAsAnyone
             }
 
             Log("stage view ready after " + Timer.Elapsed.TotalSeconds.ToString("F1", CultureInfo.InvariantCulture) + "s");
-            BuildScript(root);
+            if (CaptureConfig.IsPageRun)
+            {
+                BuildPageScript(root);
+            }
+            else
+            {
+                BuildScript(root);
+            }
             _index = 0;
             _pendingShot = null;
             _phase = Phase.Running;
@@ -278,7 +289,7 @@ namespace StartAsAnyone
             }
 
             _pendingShot = step.Label;
-            StartDelay(CaptureConfig.SettleDelay);
+            StartDelay(CaptureConfig.SettleDelay + step.Extra);
         }
 
         // -- script ----------------------------------------------------------
@@ -321,6 +332,76 @@ namespace StartAsAnyone
                     }
                 })
             };
+        }
+
+        /// <summary>
+        /// The pictures for the Nexus and Steam pages: well-known lords instead of whoever is
+        /// first in the list.
+        /// </summary>
+        private static void BuildPageScript(StartAsAnyoneRootVM root)
+        {
+            _script = new List<Step>
+            {
+                // Steam's overlay popup covers the bottom right corner for the first seconds.
+                new Step("1-choose-your-path", () => root.Path.ExistingHeroCard?.ExecuteSelect(), 10),
+                new Step("2-kingdoms", () =>
+                {
+                    root.ExecuteForward();
+                    SelectFaction(root, "vlandia");
+                }, 1),
+                new Step("3-minor-factions", root.Factions.ExecuteSelectMinorFactionsTab, 1),
+                new Step("4-rhagaea", () =>
+                {
+                    root.Factions.ExecuteSelectKingdomsTab();
+                    ShowLord(root, "empire_s", "Rhagaea");
+                }, 3),
+                new Step("5-derthert", () =>
+                {
+                    root.ExecuteBack();
+                    ShowLord(root, "vlandia", "Derthert");
+                }, 3),
+                new Step("6-search-and-filter", () =>
+                {
+                    root.ExecuteBack();
+                    ShowLord(root, "battania", "Corein");
+                    SAAFilterItemVM? women = root.Characters.FilterGroups
+                        .Skip(1).FirstOrDefault()?.Filters.LastOrDefault();
+                    if (women != null)
+                    {
+                        women.IsSelected = true;
+                        women.ExecuteOnFilterActivated();
+                    }
+                }, 3),
+                new Step("7-filters-hidden", () =>
+                {
+                    root.Characters.ExecuteResetFilters();
+                    root.ExecuteBack();
+                    ShowLord(root, "battania", "Caladog");
+                    root.Characters.ExecuteToggleFilterPanel();
+                }, 3)
+            };
+        }
+
+        private static void SelectFaction(StartAsAnyoneRootVM root, string id)
+        {
+            FactionTileVM? tile = root.Factions.VisibleFactions.FirstOrDefault(f => f.Faction.StringId == id);
+            if (tile == null)
+            {
+                Log("no faction '" + id + "'");
+            }
+            tile?.ExecuteSelect();
+        }
+
+        private static void ShowLord(StartAsAnyoneRootVM root, string factionId, string name)
+        {
+            SelectFaction(root, factionId);
+            root.ExecuteForward();
+            HeroRowVM? row = root.Characters.Rows.FirstOrDefault(r => r.Hero?.Name?.ToString() == name);
+            if (row == null)
+            {
+                Log("no lord '" + name + "' in '" + factionId + "'");
+            }
+            row?.ExecuteSelect();
         }
 
         private static void SelectFirstFaction(StartAsAnyoneRootVM root)
