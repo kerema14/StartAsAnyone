@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using Helpers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.Naval;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
@@ -42,12 +45,11 @@ namespace StartAsAnyone
             UndoPreview();
             SubModule.heroToBeSet = hero;
             SubModule.startAsAnyone = true;
-            ShowLordInPreview(hero);
+            Guard.Try("preview", () => ShowLordInPreview(hero));
         }
 
-        // the options screen draws the main hero, so it wears the lords look until we commit
-        // kerema: this swapped the whole CharacterObject and spawned the lords party on Begin,
-        // so backing out left both behind
+        // The options screen draws the main hero, so the main hero wears the lord's look until the
+        // campaign starts. UndoPreview takes it off again when the player backs out.
         private static void ShowLordInPreview(Hero lord)
         {
             Hero player = Hero.MainHero;
@@ -75,7 +77,7 @@ namespace StartAsAnyone
         {
             PlayerLook? look = _lookBeforePreview;
             _lookBeforePreview = null;
-            // a different main hero means a different campaign, leave that one alone
+            // A different main hero means a different campaign; leave that one alone.
             if (look == null || look.Player != Hero.MainHero)
             {
                 return;
@@ -97,14 +99,12 @@ namespace StartAsAnyone
             player.CharacterObject.Race = race;
         }
 
+        /// <summary>
+        /// Gives a lord who leads no party one of their own. Whenever this gives up, the game
+        /// still creates an empty party for the player.
+        /// </summary>
         internal static void SpawnParty(Hero hero)
         {
-            if (hero.Clan == null)
-            {
-                return;
-            }
-
-            // riding in someone elses party would start you as a passenger in it
             MobileParty? currentParty = hero.PartyBelongedTo;
             if (currentParty != null)
             {
@@ -112,6 +112,7 @@ namespace StartAsAnyone
                 {
                     return;
                 }
+                // Otherwise the campaign would start with the player as a passenger.
                 currentParty.MemberRoster.AddToCounts(hero.CharacterObject, -1);
             }
 
@@ -120,6 +121,46 @@ namespace StartAsAnyone
                 ChangeGovernorAction.RemoveGovernorOf(hero);
             }
 
+            Clan? clan = hero.Clan;
+            if ((clan?.IsRebelClan == true ? clan.Culture?.RebelsPartyTemplate : clan?.DefaultPartyTemplate) == null)
+            {
+                return;
+            }
+
+            MobileParty? party = SpawnNearHome(hero);
+            if (party != null)
+            {
+                Guard.Try("starting ships", () => GiveShips(party, hero));
+            }
+        }
+
+        /// <summary>
+        /// War Sails lords buy their ships while the campaign is being set up, so a party created
+        /// now has none. Without War Sails the ideal ship count is zero and nothing happens.
+        /// </summary>
+        private static void GiveShips(MobileParty party, Hero hero)
+        {
+            int shipsLeft = Campaign.Current.Models.PartyShipLimitModel.GetIdealShipNumber(party);
+            if (shipsLeft <= 0 || party.Ships.Count > 0 || hero.Culture?.AvailableShipHulls == null)
+            {
+                return;
+            }
+
+            List<ShipHull> warships = hero.Culture.AvailableShipHulls
+                .Where(hull => hull != null && !hull.IsTradeShip && hull.TotalCrewCapacity > 0)
+                .OrderBy(hull => hull.TotalCrewCapacity)
+                .ToList();
+            int menAshore = party.MemberRoster.TotalManCount;
+            for (; warships.Count > 0 && shipsLeft > 0 && menAshore > 0; shipsLeft--)
+            {
+                ShipHull hull = warships.FirstOrDefault(h => h.TotalCrewCapacity >= menAshore) ?? warships.Last();
+                ChangeShipOwnerAction.ApplyByMobilePartyCreation(party.Party, new Ship(hull));
+                menAshore -= hull.TotalCrewCapacity;
+            }
+        }
+
+        private static MobileParty? SpawnNearHome(Hero hero)
+        {
             // Landless clans start next to a kinsman rather than in a stranger's town.
             if (hero.Clan.Kingdom == null)
             {
@@ -127,8 +168,7 @@ namespace StartAsAnyone
                 {
                     if (kin?.PartyBelongedTo != null)
                     {
-                        MobilePartyHelper.SpawnLordParty(hero, kin.PartyBelongedTo.Position, 30f);
-                        return;
+                        return MobilePartyHelper.SpawnLordParty(hero, kin.PartyBelongedTo.Position, 30f);
                     }
                 }
             }
@@ -136,13 +176,11 @@ namespace StartAsAnyone
             Settlement? home = hero.HomeSettlement;
             if (home != null && home.MapFaction == hero.MapFaction)
             {
-                MobilePartyHelper.SpawnLordParty(hero, home);
-                return;
+                return MobilePartyHelper.SpawnLordParty(hero, home);
             }
             if (hero.MapFaction?.FactionMidSettlement != null)
             {
-                MobilePartyHelper.SpawnLordParty(hero, hero.MapFaction.FactionMidSettlement);
-                return;
+                return MobilePartyHelper.SpawnLordParty(hero, hero.MapFaction.FactionMidSettlement);
             }
 
             Settlement? fallback = null;
@@ -155,10 +193,7 @@ namespace StartAsAnyone
                 }
             }
             fallback ??= Settlement.All?.GetRandomElement<Settlement>();
-            if (fallback != null)
-            {
-                MobilePartyHelper.SpawnLordParty(hero, fallback);
-            }
+            return fallback != null ? MobilePartyHelper.SpawnLordParty(hero, fallback) : null;
         }
     }
 }
