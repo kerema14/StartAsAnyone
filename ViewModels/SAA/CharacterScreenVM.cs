@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
+using TaleWorlds.Core.ViewModelCollection.Information;
 using TaleWorlds.Core.ViewModelCollection.Selector;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
@@ -50,6 +51,9 @@ namespace StartAsAnyone
         private bool _canResetFilters;
         private int _sortIndex;
         private int _scrollRequest;
+        private bool _isFilterPanelOpen = true;
+        private int _activeFilterCount;
+        private HintViewModel? _filterPanelHint;
 
         public Hero? SelectedHero => _selectedRow?.Hero;
 
@@ -261,7 +265,9 @@ namespace StartAsAnyone
             }
 
             IsEmpty = visible == 0;
-            CanResetFilters = needle.Length > 0 || FilterGroups.Any(g => g.HasAnySelection);
+            ActiveFilterCount = FilterGroups.Sum(g => g.Filters.Count(f => f.IsSelected)) + (needle.Length > 0 ? 1 : 0);
+            CanResetFilters = ActiveFilterCount > 0;
+            RefreshFilterPanelHint();
             ResultCountText = new TextObject("{=SAA_result_count}{SHOWN} of {TOTAL} characters")
                 .SetTextVariable("SHOWN", visible)
                 .SetTextVariable("TOTAL", Rows.Count)
@@ -278,6 +284,23 @@ namespace StartAsAnyone
             }
             SearchText = string.Empty;
             ApplyFilters();
+        }
+
+        public void ExecuteToggleFilterPanel()
+        {
+            IsFilterPanelOpen = !IsFilterPanelOpen;
+            OnPropertyChangedWithValue(DetailWidth, nameof(DetailWidth));
+            RefreshFilterPanelHint();
+        }
+
+        private void RefreshFilterPanelHint()
+        {
+            TextObject text = IsFilterPanelOpen
+                ? new TextObject("{=SAA_hide_filters}Hide search and filters")
+                : ActiveFilterCount == 0
+                    ? new TextObject("{=SAA_show_filters}Show search and filters")
+                    : new TextObject("{=SAA_show_filters_active}Show search and filters ({COUNT} active)").SetTextVariable("COUNT", ActiveFilterCount);
+            FilterPanelHint = new HintViewModel(text, null);
         }
 
         // -- selection -------------------------------------------------------
@@ -432,6 +455,35 @@ namespace StartAsAnyone
         {
             get => _scrollRequest;
             set => SetInt(ref _scrollRequest, value);
+        }
+
+        /// <summary>False once the player has collapsed the search and filters.</summary>
+        [DataSourceProperty]
+        public bool IsFilterPanelOpen
+        {
+            get => _isFilterPanelOpen;
+            set => SetBool(ref _isFilterPanelOpen, value);
+        }
+
+        /// <summary>
+        /// The list only holds a name, a clan and one number, so most of the width goes to the
+        /// character panel. It also gets half of what the collapsed filters leave.
+        /// </summary>
+        [DataSourceProperty] public float DetailWidth => IsFilterPanelOpen ? 980f : 1130f;
+
+        /// <summary>Ticked filters, plus one for a search.</summary>
+        [DataSourceProperty]
+        public int ActiveFilterCount
+        {
+            get => _activeFilterCount;
+            set => SetInt(ref _activeFilterCount, value);
+        }
+
+        [DataSourceProperty]
+        public HintViewModel? FilterPanelHint
+        {
+            get => _filterPanelHint;
+            set => SetRef(ref _filterPanelHint, value);
         }
 
         [DataSourceProperty]

@@ -101,7 +101,7 @@
 																
 																
 																<EncyclopediaDivider Id="SkillsDivider" MarginTop="4" Parameter.Title="@SkillsText" Parameter.ItemList="..\SkillsGrid" GamepadNavigationIndex="0" />
-																<GridWidget Id="SkillsGrid" DataSource="{Skills}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginRight="60" MarginLeft="60" HorizontalAlignment="Center" MarginTop="4" DefaultCellWidth="48" DefaultCellHeight="60" ColumnCount="9" LayoutImp.VerticalLayoutMethod="TopToBottom">
+																<GridWidget Id="SkillsGrid" DataSource="{Skills}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" MarginTop="4" DefaultCellWidth="48" DefaultCellHeight="60" ColumnCount="9" LayoutImp.VerticalLayoutMethod="TopToBottom">
 																	<ItemTemplate>
 																		<SkillIconVisualWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginBottom="20" SkillId="@SkillId" UseSmallestVariation="true">
 																			<Children>

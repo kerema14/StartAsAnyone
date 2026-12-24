@@ -1,9 +1,6 @@
 <Prefab>
   <Constants>
     <Constant Name="SAA.Rail.Width" Value="300" />
-    <!--The list only ever holds a name, a clan and one number, so width spent here is width
-        taken from the character render, which is the thing worth looking at.-->
-    <Constant Name="SAA.HeroDetail.Width" Value="980" />
   </Constants>
   <Window>
     <!--DataSource: CharacterScreenVM-->
@@ -12,15 +9,38 @@
         <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
           <Children>
             <!--Left: search and filters-->
-            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="!SAA.Rail.Width" HorizontalAlignment="Left" MarginLeft="10" MarginTop="10" MarginBottom="10">
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="!SAA.Rail.Width" HorizontalAlignment="Left" MarginLeft="10" MarginTop="10" MarginBottom="10" IsVisible="@IsFilterPanelOpen">
               <Children>
                 <SAA.FilterRail WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" />
               </Children>
             </Widget>
 
-            
+            <!--Collapses the search and filters. Stays on screen, and says how many are on once they are hidden.-->
+            <NavigationScopeTargeter ScopeID="SAAFilterToggleScope" ScopeParent="..\FilterToggle" ScopeMovements="Vertical" NavigateFromScopeEdges="true" />
+            <ListPanel Id="FilterToggle" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="36" VerticalAlignment="Top" MarginTop="12" StackLayout.LayoutMethod="VerticalTopToBottom">
+              <Children>
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="76" Brush="GameMenu.Extend.Button" Command.Click="ExecuteToggleFilterPanel" UpdateChildrenStates="true" GamepadNavigationIndex="0">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="18" SuggestedHeight="22" VerticalAlignment="Center" MarginLeft="5" MarginBottom="10" Sprite="StdAssets\arrow_pointing_left" IsVisible="@IsFilterPanelOpen" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="18" SuggestedHeight="22" VerticalAlignment="Center" MarginLeft="5" MarginBottom="10" Sprite="StdAssets\arrow_pointing_left" HorizontalFlip="true" IsHidden="@IsFilterPanelOpen" />
+                    <HintWidget DataSource="{FilterPanelHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                  </Children>
+                </ButtonWidget>
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="10" DoNotAcceptEvents="true" IsHidden="@IsFilterPanelOpen">
+                  <Children>
+                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@CanResetFilters">
+                      <Children>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="25" SuggestedHeight="24" HorizontalAlignment="Center" DoNotAcceptEvents="true" Sprite="Encyclopedia\icon_search" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="4" DoNotAcceptEvents="true" Brush="Encyclopedia.Stat.ValueText" Brush.TextHorizontalAlignment="Center" IntText="@ActiveFilterCount" />
+                      </Children>
+                    </ListPanel>
+                  </Children>
+                </Widget>
+              </Children>
+            </ListPanel>
+
             <!--Centre: result list-->
-            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="20" MarginTop="10" MarginBottom="10">
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="6" MarginTop="10" MarginBottom="10">
               <Children>
 
                 <!--Column header and sort control-->
@@ -77,7 +97,7 @@
             </Widget>
 
             <!--Right: selected character-->
-            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="!SAA.HeroDetail.Width" HorizontalAlignment="Right" MarginRight="40">
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="@DetailWidth" HorizontalAlignment="Right" MarginRight="40">
               <Children>
                 <SAA.HeroDetail DataSource="{Detail}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="18" MarginBottom="18" />
               </Children>

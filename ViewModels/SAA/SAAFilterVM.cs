@@ -85,8 +85,6 @@ namespace StartAsAnyone
             Filters.Add(new SAAFilterItemVM(name, predicate, onChanged));
         }
 
-        public bool HasAnySelection => Filters.Any(f => f.IsSelected);
-
         public bool IsEmpty => Filters.Count == 0;
 
         public bool Matches(HeroFacts facts)

@@ -33,6 +33,7 @@
         <string id="SAA_filter_skill" text="Best skill" />
         <string id="SAA_filter_status" text="Status" />
         <string id="SAA_gold" text="Gold" />
+        <string id="SAA_hide_filters" text="Hide search and filters" />
         <string id="SAA_influence" text="Influence" />
         <string id="SAA_level" text="Level" />
         <string id="SAA_no_characters" text="No characters match your filters." />
@@ -48,6 +49,8 @@
         <string id="SAA_role_ruler" text="Rulers" />
         <string id="SAA_ruled_by" text="Ruled by {RULER}" />
         <string id="SAA_search" text="Search by name..." />
+        <string id="SAA_show_filters" text="Show search and filters" />
+        <string id="SAA_show_filters_active" text="Show search and filters ({COUNT} active)" />
         <string id="SAA_sort_age" text="Age" />
         <string id="SAA_sort_by" text="Sort by" />
         <string id="SAA_sort_fiefs" text="Fiefs" />
