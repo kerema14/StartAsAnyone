@@ -2,9 +2,7 @@ using System;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Core.ViewModelCollection.ImageIdentifiers;
-using TaleWorlds.Core.ViewModelCollection.Information;
 using TaleWorlds.Library;
-using TaleWorlds.Localization;
 
 namespace StartAsAnyone
 {
@@ -14,7 +12,6 @@ namespace StartAsAnyone
         private readonly Action<PortraitTileVM>? _onSelect;
 
         private CharacterImageIdentifierVM? _portrait;
-        private HintViewModel? _hint;
         private string _nameText = string.Empty;
         private string _subText = string.Empty;
         private bool _isLeader;
@@ -23,7 +20,7 @@ namespace StartAsAnyone
 
         public Hero? Hero { get; }
 
-        public PortraitTileVM(Hero? hero, string subText = "", Action<PortraitTileVM>? onSelect = null, HintViewModel? hint = null)
+        public PortraitTileVM(Hero? hero, string subText = "", Action<PortraitTileVM>? onSelect = null)
         {
             Hero = hero;
             _onSelect = onSelect;
@@ -35,11 +32,6 @@ namespace StartAsAnyone
                 NameText = hero.Name?.ToString() ?? string.Empty;
                 IsLeader = hero.IsFactionLeader || hero.IsClanLeader;
                 IsChild = FaceGen.GetMaturityTypeWithAge(hero.Age) <= BodyMeshMaturityType.Child;
-                Hint = hint ?? new HintViewModel(new TextObject(NameText), null);
-            }
-            else
-            {
-                Hint = hint ?? new HintViewModel(TextObject.GetEmpty(), null);
             }
         }
 
@@ -54,13 +46,6 @@ namespace StartAsAnyone
         {
             get => _portrait;
             set => SetRef(ref _portrait, value);
-        }
-
-        [DataSourceProperty]
-        public HintViewModel? Hint
-        {
-            get => _hint;
-            set => SetRef(ref _hint, value);
         }
 
         [DataSourceProperty]

@@ -24,7 +24,7 @@
 
         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!SubText.Height" VerticalAlignment="Bottom" PositionYOffset="60" DoNotAcceptEvents="true" Brush="Encyclopedia.SubPage.Element.Name.Text" Brush.FontSize="17" Brush.FontColor="#C6AC8DFF" Text="@SubText" />
 
-        <HintWidget DataSource="{Hint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+        <HintWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
 
       </Children>
     </ButtonWidget>
