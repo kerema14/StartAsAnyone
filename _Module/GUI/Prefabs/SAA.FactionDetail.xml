@@ -32,9 +32,11 @@
 
                                 <!--Ruler-->
                                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" Brush="Encyclopedia.Skill.Text" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" Text="@LeaderText" IsVisible="@HasLeader" />
-                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="6" MarginBottom="34" IsVisible="@HasLeader">
+                                <NavigationScopeTargeter ScopeID="SAAFactionLeaderScope" ScopeParent="..\Ruler" ScopeMovements="Vertical" />
+                                <NavigationAutoScrollWidget TrackedWidget="..\Ruler\RulerTile" AutoScrollTopOffset="35" AutoScrollBottomOffset="35" />
+                                <Widget Id="Ruler" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="6" MarginBottom="34" IsVisible="@HasLeader">
                                   <Children>
-                                    <SAA.PortraitTile DataSource="{Leader}" />
+                                    <SAA.PortraitTile Id="RulerTile" DataSource="{Leader}" GamepadNavigationIndex="0" />
                                   </Children>
                                 </Widget>
 
@@ -47,7 +49,8 @@
 
                                 <!--Wars-->
                                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginTop="20" Brush="Encyclopedia.Skill.Text" Brush.FontSize="22" Text="@WarsText" IsVisible="@HasWars" />
-                                <NavigatableGridWidget DataSource="{Wars}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DefaultCellWidth="100" DefaultCellHeight="100" ColumnCount="5" HorizontalAlignment="Left" MarginTop="8" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
+                                <NavigationScopeTargeter ScopeID="SAAFactionWarsScope" ScopeParent="..\WarsGrid" UpNavigationScope="SAAFactionLeaderScope" ScopeMovements="Horizontal" AlternateScopeMovements="Vertical" AlternateMovementStepSize="5" />
+                                <NavigatableGridWidget Id="WarsGrid" DataSource="{Wars}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DefaultCellWidth="100" DefaultCellHeight="100" ColumnCount="5" HorizontalAlignment="Left" MarginTop="8" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
                                   <ItemTemplate>
                                     <EncyclopediaClanSubPageElement />
                                   </ItemTemplate>

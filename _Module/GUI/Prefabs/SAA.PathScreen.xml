@@ -5,6 +5,7 @@
     <Widget>
       <Children>
 
+        <NavigationScopeTargeter ScopeID="SAAPathCardsScope" ScopeParent="..\Cards" ScopeMovements="Horizontal" IsDefaultNavigationScope="true" />
         <ListPanel Id="Cards" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
           <Children>
             <SAA.PathCard DataSource="{ExistingHeroCard}" Parameter.IconSprite="SPGeneral\SPScoreboard\leader_crown_icon" Parameter.IsLeft="true"/>

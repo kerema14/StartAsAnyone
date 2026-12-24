@@ -11,6 +11,7 @@
         <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="70" MarginRight="!SAA.FactionDetail.Width">
           <Children>
 
+            <NavigationScopeTargeter ScopeID="SAAFactionTabsScope" ScopeParent="..\Tabs" ScopeMovements="Horizontal" />
             <ListPanel Id="Tabs" WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="54" HorizontalAlignment="Left" VerticalAlignment="Top" StackLayout.LayoutMethod="HorizontalLeftToRight">
               <Children>
                 <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="240" Brush="Header.Tab.Left" Command.Click="ExecuteSelectKingdomsTab" IsSelected="@IsKingdomsTab" UpdateChildrenStates="true" GamepadNavigationIndex="0">
@@ -32,7 +33,7 @@
             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="70" IsHidden="@IsEmpty">
               <Children>
 
-                <NavigationScopeTargeter ScopeID="SAAFactionGridScope" ScopeParent="..\FactionGridClipRect\FactionGrid" ScopeMovements="Horizontal" AlternateScopeMovements="Vertical" AlternateMovementStepSize="5" IsDefaultNavigationScope="true" />
+                <NavigationScopeTargeter ScopeID="SAAFactionGridScope" ScopeParent="..\FactionScrollablePanel\FactionGridClipRect\FactionGrid" ScopeMovements="Horizontal" AlternateScopeMovements="Vertical" AlternateMovementStepSize="5" IsDefaultNavigationScope="true" />
 
                 <ScrollablePanel Id="FactionScrollablePanel" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="20" ClipRect="FactionGridClipRect" InnerPanel="FactionGridClipRect\FactionGrid" VerticalScrollbar="..\FactionScrollbar" MouseScrollAxis="Vertical" AutoHideScrollBars="true">
                   <Children>

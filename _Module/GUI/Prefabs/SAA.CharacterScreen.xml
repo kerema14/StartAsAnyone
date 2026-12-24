@@ -31,7 +31,7 @@
             </Widget>
 
             <!--Collapses the search and filters. Stays on screen, and says how many are on once they are hidden.-->
-            <NavigationScopeTargeter ScopeID="SAAFilterToggleScope" ScopeParent="..\FilterToggle" ScopeMovements="Vertical" NavigateFromScopeEdges="true" />
+            <NavigationScopeTargeter ScopeID="SAAFilterToggleScope" ScopeParent="..\FilterToggle" UpNavigationScope="None" DownNavigationScope="None" NavigateFromScopeEdges="true" FollowMobileTargets="true" />
             <ListPanel Id="FilterToggle" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="36" VerticalAlignment="Top" MarginTop="12" StackLayout.LayoutMethod="VerticalTopToBottom">
               <Children>
                 <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="76" Brush="GameMenu.Extend.Button" Command.Click="ExecuteToggleFilterPanel" UpdateChildrenStates="true" GamepadNavigationIndex="0">
@@ -62,7 +62,8 @@
                 <Widget Id="ListHeader" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="46" VerticalAlignment="Top">
                   <Children>
                     
-                    <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="20" StackLayout.LayoutMethod="HorizontalRightToLeft">
+                    <NavigationScopeTargeter ScopeID="SAASortScope" ScopeParent="..\SortControl" ScopeMovements="Vertical" />
+                    <ListPanel Id="SortControl" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="20" StackLayout.LayoutMethod="HorizontalRightToLeft">
                       <Children>
                         <Standard.DropdownWithHorizontalControl Parameter.IsFlatDesign="false" Parameter.ShowNextAndPrevious="true" Parameter.IsCustomWidth="false" Parameter.CustomWidth="150" Parameter.SelectorDataSource="{SortSelection}" UpdateChildrenStates="true" GamepadNavigationIndex="0" />
                         <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginRight="10" MarginTop="5" Brush="Standard.DropdownItem.Text" Text="@SortByLabel" />
@@ -74,10 +75,13 @@
                 <!--Empty state-->
                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginLeft="40" MarginRight="40" Brush="Encyclopedia.SubPage.Info.Text" Brush.TextHorizontalAlignment="Center" Text="@EmptyText" IsVisible="@IsEmpty" />
 
-                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="52" MarginBottom="40" IsHidden="@IsEmpty">
+                <ScrollToSelectedWidget Panel="..\LordList\HeroListScrollablePanel" List="..\LordList\HeroListScrollablePanel\HeroListClipRect\HeroRows" Request="@ScrollRequest" />
+
+                <Widget Id="LordList" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="52" MarginBottom="40" IsHidden="@IsEmpty">
                   <Children>
 
-                    <NavigationScopeTargeter ScopeID="SAAHeroListScope" ScopeParent="..\HeroListClipRect\HeroRows" ScopeMovements="Vertical" HasCircularMovement="true" IsDefaultNavigationScope="true" />
+                    <!--Up from the first row leads to the sort control, and the last row is the end.-->
+                    <NavigationScopeTargeter ScopeID="SAAHeroListScope" ScopeParent="..\HeroListScrollablePanel\HeroListClipRect\HeroRows" ScopeMovements="Vertical" UpNavigationScope="SAASortScope" DownNavigationScope="None" IsDefaultNavigationScope="true" />
 
                     <ScrollablePanel Id="HeroListScrollablePanel" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="22" ClipRect="HeroListClipRect" InnerPanel="HeroListClipRect\HeroRows" VerticalScrollbar="..\HeroListScrollbar" MouseScrollAxis="Vertical" AutoHideScrollBars="true">
                       <Children>
@@ -92,8 +96,6 @@
                         </Widget>
                       </Children>
                     </ScrollablePanel>
-
-                    <ScrollToSelectedWidget Panel="..\HeroListScrollablePanel" List="..\HeroListScrollablePanel\HeroListClipRect\HeroRows" Request="@ScrollRequest" />
 
                     <ScrollbarWidget Id="HeroListScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" VerticalAlignment="Center" AlignmentAxis="Vertical" Handle="HeroListScrollbarHandle" MinValue="0" MaxValue="100">
                       <Children>

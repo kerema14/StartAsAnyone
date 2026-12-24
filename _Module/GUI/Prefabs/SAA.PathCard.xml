@@ -5,6 +5,7 @@
   </Parameters>
   <Constants>
     <Constant Name="ButtonAlignment" OnTrue="Right" OnFalse="Left" BooleanCheck="*IsLeft" />
+    <Constant Name="NavigationIndex" OnTrue="0" OnFalse="1" BooleanCheck="*IsLeft" />
     <Constant Name="CardMargin" Value="0"/>
     <Constant Name="CardMarginLeft" BooleanCheck="*IsLeft" OnTrue="0" OnFalse="!CardMargin"/>
     <Constant Name="CardMarginRight" BooleanCheck="*IsLeft" OnTrue="!CardMargin" OnFalse="0"/>
@@ -24,7 +25,7 @@
         <Widget HeightSizePolicy="CoverChildren" WidthSizePolicy="Fixed" SuggestedWidth="500" MarginRight="!CardMarginRight" MarginLeft="!CardMarginLeft" HorizontalAlignment="!ButtonAlignment" VerticalAlignment="Center">
           <Children>
             <!--DataSource: PathCardVM-->
-            <ButtonWidget DoNotPassEventsToChildren="true" VisualDefinition="CardVisualDef" HorizontalAlignment="Center" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="580" MarginLeft="25" MarginRight="25" VerticalAlignment="Center" Brush="FaceGen.Generic.Button" Brush.GlobalAlphaFactor="0.35" Command.Click="ExecuteSelect" IsSelected="@IsSelected" IsDisabled="@IsDisabled" UpdateChildrenStates="true" GamepadNavigationIndex="0">
+            <ButtonWidget DoNotPassEventsToChildren="true" VisualDefinition="CardVisualDef" HorizontalAlignment="Center" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="580" MarginLeft="25" MarginRight="25" VerticalAlignment="Center" Brush="FaceGen.Generic.Button" Brush.GlobalAlphaFactor="0.35" Command.Click="ExecuteSelect" IsSelected="@IsSelected" IsDisabled="@IsDisabled" UpdateChildrenStates="true" GamepadNavigationIndex="!NavigationIndex">
               <Children>
 
                 <!--Selection frame-->

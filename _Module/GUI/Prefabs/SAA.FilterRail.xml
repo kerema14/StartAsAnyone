@@ -16,7 +16,9 @@
           </Children>
         </Widget>
 
-        <!--Filter groups-->
+        <!--Filter groups. The outer scope keeps the groups together: without it, the reset button
+            is closer than a group that is scrolled out of view, and the D-pad would skip to it.-->
+        <NavigationScopeTargeter ScopeID="SAAFilterGroupsScope" ScopeParent="..\FilterScrollablePanel" ScopeMovements="Vertical" />
         <ScrollablePanel Id="FilterScrollablePanel" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="86" MarginBottom="70" MarginRight="16" ClipRect="FilterClipRect" InnerPanel="FilterClipRect\FilterList" VerticalScrollbar="..\FilterScrollbar" MouseScrollAxis="Vertical" AutoHideScrollBars="true">
           <Children>
             <Widget Id="FilterClipRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
@@ -39,7 +41,8 @@
         </ScrollbarWidget>
 
         <!--Reset-->
-        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="46" VerticalAlignment="Bottom" MarginRight="16" Brush="ButtonBrush2" Command.Click="ExecuteResetFilters" IsEnabled="@CanResetFilters" UpdateChildrenStates="true">
+        <NavigationScopeTargeter ScopeID="SAAResetFiltersScope" ScopeParent="..\ResetFilters" ScopeMovements="Vertical" IsScopeEnabled="@CanResetFilters" />
+        <ButtonWidget Id="ResetFilters" DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="46" VerticalAlignment="Bottom" MarginRight="16" Brush="ButtonBrush2" Command.Click="ExecuteResetFilters" IsEnabled="@CanResetFilters" UpdateChildrenStates="true" GamepadNavigationIndex="0">
           <Children>
             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="Popup.Button.Text" Brush.FontSize="22" Text="@ResetFiltersText" />
           </Children>

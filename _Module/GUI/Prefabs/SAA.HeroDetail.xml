@@ -27,7 +27,8 @@
 													</Children>
 												</Widget>
 												
-												<ListPanel DataSource="{Traits}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="4" StackLayout.LayoutMethod="HorizontalLeftToRight">
+												<NavigationScopeTargeter ScopeID="SAATraitsScope" ScopeParent="..\Traits" ScopeMovements="Horizontal" />
+												<NavigatableListPanel Id="Traits" DataSource="{Traits}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="4" StackLayout.LayoutMethod="HorizontalLeftToRight">
 													<ItemTemplate>
 														<EncyclopediaHeroTraitVisualWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="58" SuggestedHeight="59" MarginLeft="-6" MarginRight="-6" TraitId="@TraitId" TraitValue="@Value">
 															<Children>
@@ -35,7 +36,7 @@
 															</Children>
 														</EncyclopediaHeroTraitVisualWidget>
 													</ItemTemplate>
-												</ListPanel>
+												</NavigatableListPanel>
 											</Children>
 										</Widget>
 										
@@ -101,7 +102,8 @@
 																
 																
 																<EncyclopediaDivider Id="SkillsDivider" MarginTop="4" Parameter.Title="@SkillsText" Parameter.ItemList="..\SkillsGrid" GamepadNavigationIndex="0" />
-																<GridWidget Id="SkillsGrid" DataSource="{Skills}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" MarginTop="4" DefaultCellWidth="48" DefaultCellHeight="60" ColumnCount="9" LayoutImp.VerticalLayoutMethod="TopToBottom">
+																<NavigationScopeTargeter ScopeID="SAASkillsScope" ScopeParent="..\SkillsGrid" ScopeMovements="Horizontal" AlternateScopeMovements="Vertical" AlternateMovementStepSize="9" />
+																<NavigatableGridWidget Id="SkillsGrid" DataSource="{Skills}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" MarginTop="4" DefaultCellWidth="48" DefaultCellHeight="60" ColumnCount="9" LayoutImp.VerticalLayoutMethod="TopToBottom" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 																	<ItemTemplate>
 																		<SkillIconVisualWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginBottom="20" SkillId="@SkillId" UseSmallestVariation="true">
 																			<Children>
@@ -110,7 +112,7 @@
 																			</Children>
 																		</SkillIconVisualWidget>
 																	</ItemTemplate>
-																</GridWidget>
+																</NavigatableGridWidget>
 															</Children>
 														</ListPanel>
 															
@@ -123,6 +125,7 @@
 														<!--The dividers collapse their grid when clicked and hide while it is empty.-->
 														<!--Family-->
 														<EncyclopediaDivider Id="FamilyDivider" MarginTop="22" Parameter.Title="@FamilyText" Parameter.ItemList="..\FamilyGrid" GamepadNavigationIndex="0" />
+														<NavigationScopeTargeter ScopeID="SAAFamilyScope" ScopeParent="..\FamilyGrid" ScopeMovements="Horizontal" AlternateScopeMovements="Vertical" AlternateMovementStepSize="5" />
 														<NavigatableGridWidget Id="FamilyGrid" DataSource="{Family}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="130" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<SAA.PortraitTile />
@@ -130,6 +133,7 @@
 														</NavigatableGridWidget>
 														<!--Fiefs-->
 														<EncyclopediaDivider Id="FiefsDivider" MarginTop="22" Parameter.Title="@FiefsText" Parameter.ItemList="..\FiefsGrid" GamepadNavigationIndex="0" />
+														<NavigationScopeTargeter ScopeID="SAAFiefsScope" ScopeParent="..\FiefsGrid" ScopeMovements="Horizontal" AlternateScopeMovements="Vertical" AlternateMovementStepSize="5" />
 														<NavigatableGridWidget Id="FiefsGrid" DataSource="{Fiefs}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="140" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<!--Only shown, so no button: nothing here should look clickable.-->
@@ -144,6 +148,7 @@
 														</NavigatableGridWidget>
 														<!--Friends-->
 														<EncyclopediaDivider Id="FriendsDivider" MarginTop="22" Parameter.Title="@FriendsText" Parameter.ItemList="..\FriendsGrid" GamepadNavigationIndex="0" />
+														<NavigationScopeTargeter ScopeID="SAAFriendsScope" ScopeParent="..\FriendsGrid" ScopeMovements="Horizontal" AlternateScopeMovements="Vertical" AlternateMovementStepSize="5" />
 														<NavigatableGridWidget Id="FriendsGrid" DataSource="{Friends}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="130" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<SAA.PortraitTile />
@@ -151,6 +156,7 @@
 														</NavigatableGridWidget>
 														<!--Rivals-->
 														<EncyclopediaDivider Id="RivalsDivider" MarginTop="22" Parameter.Title="@RivalsText" Parameter.ItemList="..\RivalsGrid" GamepadNavigationIndex="0" />
+														<NavigationScopeTargeter ScopeID="SAARivalsScope" ScopeParent="..\RivalsGrid" ScopeMovements="Horizontal" AlternateScopeMovements="Vertical" AlternateMovementStepSize="5" />
 														<NavigatableGridWidget Id="RivalsGrid" DataSource="{Rivals}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="8" DefaultCellWidth="100" DefaultCellHeight="130" ColumnCount="5" AutoScrollTopOffset="35" AutoScrollBottomOffset="35">
 															<ItemTemplate>
 																<SAA.PortraitTile />
