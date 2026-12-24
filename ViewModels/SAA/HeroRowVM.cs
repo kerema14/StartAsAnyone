@@ -32,7 +32,7 @@ namespace StartAsAnyone
             Facts = facts;
             _onSelect = onSelect;
 
-            Portrait = new CharacterImageIdentifierVM(CharacterCode.CreateFrom(facts.Hero.CharacterObject));
+            Portrait = Guard.PortraitOf(facts.Hero);
             if (facts.Clan?.Banner != null)
             {
                 
@@ -46,13 +46,7 @@ namespace StartAsAnyone
 
         public void ExecuteSelect() => _onSelect(this);
 
-        public void ExecuteBeginHint()
-        {
-            if (Campaign.Current != null)
-            {
-                InformationManager.ShowTooltip(typeof(Hero), new object[] { Hero, false });
-            }
-        }
+        public void ExecuteBeginHint() => Guard.ShowHeroTooltip(Hero);
 
         public void ExecuteEndHint() => MBInformationManager.HideInformations();
 

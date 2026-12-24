@@ -43,25 +43,30 @@ namespace StartAsAnyone
         {
             foreach (Kingdom kingdom in Kingdom.All ?? Enumerable.Empty<Kingdom>())
             {
-                if (kingdom == null || kingdom.IsEliminated || !HeroesOf(kingdom).Any())
+                if (kingdom != null && !kingdom.IsEliminated)
                 {
-                    continue;
+                    AddTile(_kingdoms, kingdom);
                 }
-                _kingdoms.Add(new FactionTileVM(kingdom, OnTileSelected));
             }
 
             foreach (Clan clan in Clan.All ?? Enumerable.Empty<Clan>())
             {
-                if (clan == null || clan.IsEliminated || clan.Kingdom != null || clan == Clan.PlayerClan)
+                if (clan != null && !clan.IsEliminated && clan.Kingdom == null)
                 {
-                    continue;
+                    AddTile(_minorFactions, clan);
                 }
-                if (!HeroesOf(clan).Any())
-                {
-                    continue;
-                }
-                _minorFactions.Add(new FactionTileVM(clan, OnTileSelected));
             }
+        }
+
+        private void AddTile(List<FactionTileVM> tiles, IFaction faction)
+        {
+            Guard.Try("faction " + faction.StringId, () =>
+            {
+                if (HeroesOf(faction).Any())
+                {
+                    tiles.Add(new FactionTileVM(faction, OnTileSelected));
+                }
+            });
         }
 
         /// <summary>Heroes this mod is willing to hand the player, for a given faction.</summary>
@@ -73,17 +78,7 @@ namespace StartAsAnyone
                 Clan clan => clan.Heroes,
                 _ => null
             };
-            if (heroes == null)
-            {
-                return Enumerable.Empty<Hero>();
-            }
-            return heroes.Where(h => h != null
-                                     && h.IsAlive
-                                     && h.HeroState == Hero.CharacterStates.Active
-                                     && h.IsLord
-                                     && h.Clan != null
-                                     && h.CharacterObject != null
-                                     && h != Hero.MainHero);
+            return heroes?.Where(HeroFacts.IsPlayable) ?? Enumerable.Empty<Hero>();
         }
 
         public void ExecuteSelectKingdomsTab() => ShowTab(kingdoms: true);

@@ -64,8 +64,8 @@ namespace StartAsAnyone
             OnPropertyChangedWithValue(HasLeader, nameof(HasLeader));
 
             InformationText = SafeText(faction);
-            FillStats(faction, playableCount);
-            FillWars(faction);
+            Guard.Try("faction stats", () => FillStats(faction, playableCount));
+            Guard.Try("faction wars", () => FillWars(faction));
         }
 
         private void FillStats(IFaction faction, int playableCount)
@@ -136,9 +136,9 @@ namespace StartAsAnyone
             return total;
         }
 
-        private static int WealthOf(IEnumerable<Clan> clans)
+        private static long WealthOf(IEnumerable<Clan> clans)
         {
-            int gold = 0;
+            long gold = 0;
             foreach (Clan clan in clans)
             {
                 foreach (Hero lord in clan.Heroes ?? Enumerable.Empty<Hero>())
@@ -175,7 +175,7 @@ namespace StartAsAnyone
                 }
                 if (atWar && !Wars.Any(w => w.Faction == other.MapFaction))
                 {
-                    Wars.Add(new EncyclopediaFactionVM(other.MapFaction));
+                    Guard.Try("war with " + other.StringId, () => Wars.Add(new EncyclopediaFactionVM(other.MapFaction)));
                 }
             }
             OnPropertyChangedWithValue(HasWars, nameof(HasWars));

@@ -103,13 +103,15 @@ namespace StartAsAnyone
             RankText = SafeRankText(_hero);
             InformationText = SafeBio(_hero);
 
-            FillTableau(_hero);
-            FillTraitsAndSkills(_hero);
-            FillChips(_hero);
-            FillStats(_hero);
-            FillFamily(_hero);
-            FillFiefs(_hero);
-            FillRelations(_hero);
+            // One section each, so a lord with odd data loses that section and not the whole panel.
+            Hero hero = _hero;
+            FillTableau(hero);
+            Guard.Try("traits and skills", () => FillTraitsAndSkills(hero));
+            Guard.Try("chips", () => FillChips(hero));
+            Guard.Try("stats", () => FillStats(hero));
+            Guard.Try("family", () => FillFamily(hero));
+            Guard.Try("fiefs", () => FillFiefs(hero));
+            Guard.Try("relations", () => FillRelations(hero));
         }
 
         /// <summary>
@@ -183,7 +185,7 @@ namespace StartAsAnyone
             {
                 if (trait != null && hero.GetTraitLevel(trait) != 0)
                 {
-                    Traits.Add(new EncyclopediaTraitItemVM(trait, hero));
+                    Guard.Try("trait " + trait.StringId, () => Traits.Add(new EncyclopediaTraitItemVM(trait, hero)));
                 }
             }
 
@@ -193,7 +195,7 @@ namespace StartAsAnyone
                 .ToList();
             foreach (SkillObject skill in skills)
             {
-                Skills.Add(new EncyclopediaSkillVM(skill, hero.GetSkillValue(skill)));
+                Guard.Try("skill " + skill.StringId, () => Skills.Add(new EncyclopediaSkillVM(skill, hero.GetSkillValue(skill))));
             }
             OnPropertyChangedWithValue(HasAnySkills, nameof(HasAnySkills));
         }
@@ -298,7 +300,7 @@ namespace StartAsAnyone
             {
                 if (settlement != null && (settlement.IsTown || settlement.IsCastle) && settlement.OwnerClan?.Leader == hero)
                 {
-                    Fiefs.Add(new EncyclopediaSettlementVM(settlement));
+                    Guard.Try("fief " + settlement.StringId, () => Fiefs.Add(new EncyclopediaSettlementVM(settlement)));
                 }
             }
             OnPropertyChangedWithValue(HasFiefs, nameof(HasFiefs));

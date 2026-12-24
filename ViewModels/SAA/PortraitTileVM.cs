@@ -29,9 +29,9 @@ namespace StartAsAnyone
             _onSelect = onSelect;
             SubText = subText ?? string.Empty;
 
+            Portrait = Guard.PortraitOf(hero);
             if (hero?.CharacterObject != null)
             {
-                Portrait = new CharacterImageIdentifierVM(CharacterCode.CreateFrom(hero.CharacterObject));
                 NameText = hero.Name?.ToString() ?? string.Empty;
                 IsLeader = hero.IsFactionLeader || hero.IsClanLeader;
                 IsChild = FaceGen.GetMaturityTypeWithAge(hero.Age) <= BodyMeshMaturityType.Child;
@@ -39,20 +39,13 @@ namespace StartAsAnyone
             }
             else
             {
-                Portrait = new CharacterImageIdentifierVM(CharacterCode.CreateEmpty());
                 Hint = hint ?? new HintViewModel(TextObject.GetEmpty(), null);
             }
         }
 
         public void ExecuteSelect() => _onSelect?.Invoke(this);
 
-        public void ExecuteBeginHint()
-        {
-            if (Hero != null && Campaign.Current != null)
-            {
-                InformationManager.ShowTooltip(typeof(Hero), new object[] { Hero, false });
-            }
-        }
+        public void ExecuteBeginHint() => Guard.ShowHeroTooltip(Hero);
 
         public void ExecuteEndHint() => MBInformationManager.HideInformations();
 

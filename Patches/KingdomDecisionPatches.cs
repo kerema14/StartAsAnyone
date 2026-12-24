@@ -12,13 +12,7 @@ namespace StartAsAnyone
     {
         static void Postfix(ref bool __result)
         {
-
-
-
-
-             __result = __result && Hero.MainHero.IsClanLeader;
-
-
+            __result = __result && !PlayerRank.FollowsAnotherLeader;
         }
     }
 
@@ -27,7 +21,7 @@ namespace StartAsAnyone
     {
         static void Postfix(ref bool __result)
         {
-            __result = __result && Hero.MainHero.IsClanLeader;
+            __result = __result && !PlayerRank.FollowsAnotherLeader;
         }
     }
 
@@ -36,7 +30,7 @@ namespace StartAsAnyone
     {
         static void Postfix(ref bool __result)
         {
-            __result = __result && Hero.MainHero.IsClanLeader;
+            __result = __result && !PlayerRank.FollowsAnotherLeader;
         }
     }
 
@@ -45,7 +39,7 @@ namespace StartAsAnyone
     {
         static void Postfix(ref bool __result)
         {
-            __result = __result && Hero.MainHero.IsClanLeader;
+            __result = __result && !PlayerRank.FollowsAnotherLeader;
         }
     }
 
@@ -54,7 +48,7 @@ namespace StartAsAnyone
     {
         static void Postfix(DecisionOptionVM __instance)
         {
-            if(!Hero.MainHero.IsClanLeader)
+            if (PlayerRank.FollowsAnotherLeader && __instance.OptionHint != null)
             {
                 __instance.OptionHint.HintText = new TextObject("You are not the clan leader, so you can't vote");
             }
