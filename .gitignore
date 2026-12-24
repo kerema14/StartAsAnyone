@@ -12,3 +12,5 @@ Properties/launchSettings.json
 Start As Anyone.csproj.user
 # Screenshots produced by tools/saa-capture.ps1
 .saa-shots/
+
+.env

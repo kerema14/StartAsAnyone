@@ -1,0 +1,30 @@
+name: Build
+
+# Only checks that the mod builds. Publishing happens on the author's PC with
+# tools/release.ps1, so this repository needs no secrets.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory stage | Out-Null
+          dotnet build "Start As Anyone.csproj" -c Release "-p:GameFolder=$PWD/stage" -nologo
+      - uses: actions/upload-artifact@v7
+        with:
+          name: StartAsAnyone
+          path: stage/Modules
+          if-no-files-found: error

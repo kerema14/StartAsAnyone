@@ -49,6 +49,27 @@ Each of these looks identical to the game simply hanging:
 `TaleWorlds.Engine.Utilities.TakeScreenshot(path)` writes an uncompressed BMP whatever extension
 it is given; the runner converts to PNG afterwards.
 
+## Releasing
+
+```powershell
+powershell -File tools/release.ps1            # dry run: builds, checks, zips, says what it would do
+powershell -File tools/release.ps1 -Publish   # Nexus Mods, Steam Workshop and GitHub
+```
+
+Before that: bump `<Version>` in the csproj, add a section to `CHANGELOG.md`, update the game
+version in both `*_page_description.bbcode` files, commit and push. `-Target Steam` (or Nexus,
+GitHub) does one site only, and any of them can be run again after a failure.
+
+- Publishing only happens from this PC. The Nexus key is in `.env` (gitignored; never print it),
+  Steam goes through the running client, and GitHub Actions only checks that the mod builds.
+- **Never upload the copy in the game's `Modules` folder.** It is usually a Debug build with the
+  capture harness in it. The script builds a clean one into `bin/publish`.
+- Pictures for the pages: `tools/saa-capture.ps1 -Page -OutputDirectory modpage/screenshots`, then
+  `release.ps1 -Publish -Target Steam -Screenshots`. Nexus has no way to upload images from a
+  script, so there they are replaced by hand.
+- The game prefers its local `Modules/StartAsAnyone` over the Workshop copy. Move it away to test
+  what subscribers get.
+
 ## Conventions
 
 - Prefab bindings are already covered by a GauntletUI LSP the author runs. Do not build or
