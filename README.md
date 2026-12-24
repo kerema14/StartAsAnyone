@@ -2,7 +2,7 @@
 
 A Mount & Blade II: Bannerlord mod that allows players to begin their adventure as any existing lord in the game.
 
-![Bannerlord](https://img.shields.io/badge/Bannerlord-1.4.7-blue.svg)
+![Bannerlord](https://img.shields.io/badge/Bannerlord-1.5.7-blue.svg)
 ![Maintenance](https://img.shields.io/badge/Maintained-yes-green.svg)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
@@ -12,16 +12,19 @@ Ever wanted to play as Rhagaea, Derthert, Corein, or any other established chara
 
 ## Features
 
-- Start your campaign as any existing lord in the game
-- Inherit their clan, relations, and holdings
+- Start your campaign as any existing lord in the game, from the kingdoms or the minor factions
+- Inherit their clan, party, gold, fiefs and relations
+- Search, sort and filter the lords, and see their skills, traits, family, fiefs, friends and enemies before you choose
+- Click a portrait to jump to that lord, even in another faction
 - Compatible with the base game and total overhaul mods
 - Fully compatible with major overhaul mods such as Victorian Era: 1860
 - Seamless integration with the game's existing systems
 
 ## Requirements
 
-- Mount & Blade II: Bannerlord 1.4.7 (for older game versions, use the matching older release of the mod)
+- Mount & Blade II: Bannerlord 1.5.7 (for older game versions, use the matching older release of the mod)
 - [Harmony](https://www.nexusmods.com/mountandblade2bannerlord/mods/2006) (required dependency)
+- The War Sails DLC is supported, but not required
 
 ## Installation
 
@@ -30,7 +33,7 @@ Ever wanted to play as Rhagaea, Derthert, Corein, or any other established chara
 1. Download the latest version of Harmony from [Nexus Mods](https://www.nexusmods.com/mountandblade2bannerlord/mods/2006)
 2. Extract the contents of the Harmony zip file to your Bannerlord's `Modules` directory
    - Typically located at: `C:\Program Files (x86)\Steam\steamapps\common\Mount & Blade II Bannerlord\Modules`
-3. Ensure you have a folder structure like: `Modules\Harmony\`
+3. Ensure you have a folder structure like: `Modules\Bannerlord.Harmony\`
 
 ### Step 2: Install Start as Anyone
 
@@ -47,21 +50,25 @@ Ever wanted to play as Rhagaea, Derthert, Corein, or any other established chara
 
 ## Usage
 
-1. From the main menu, select "Campaign" or "Sandbox" (Sandbox is recommended when playing as an existing character)
-2. In the character creation screen, you will see additional options to select from existing lords
-3. Choose your desired character and begin your adventure
+1. From the main menu, select "Sandbox" (existing lords are not available in the story campaign)
+2. In character creation, choose "Start as an existing Hero"
+3. Pick a kingdom or minor faction, then the character you want to play
+4. Click "Begin", choose your difficulty settings and start your adventure
 
 ## Known Issues
 
-- You must select difficulty settings after starting the game, from the campaign options menu
-- Some quest or storyline elements might be affected when playing as existing characters
+- The start type in the game's start options (such as trader or king) only works for a new character, so it is skipped when you play as an existing lord
+- Some quests might be affected when playing as existing characters
 - Special clan abilities or unique features may behave unexpectedly in certain situations
 
 ## Compatibility
 
 This mod has been tested with:
-- Bannerlord version 1.4.7
+- Bannerlord version 1.5.7, with and without the War Sails DLC
 
+## Translations
+
+All of the mod's texts can be translated. Copy the `ModuleData\Languages\EN` folder in the mod and rename it, for example to `DE`. In `language_data.xml`, set the language (as the game names it, such as `Deutsch`) and the new folder name. In `strings.xml`, set the same language in the `tag` line and translate the texts.
 
 ## Support
 
