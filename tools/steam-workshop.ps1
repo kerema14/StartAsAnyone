@@ -33,7 +33,10 @@ param(
     [string[]] $ScreenshotFolders,
     [string[]] $Tags,
     [string] $ChangeNoteFile,
-    [uint64[]] $RequiredItems
+    [uint64[]] $RequiredItems,
+
+    # Let everyone see the item. Nothing else changes who can see it.
+    [switch] $MakePublic
 )
 
 $ErrorActionPreference = 'Stop'
@@ -155,6 +158,15 @@ public static class SaaWorkshop
         NeedsAgreement |= r.m_bUserNeedsToAcceptWorkshopLegalAgreement;
     }
 
+    public static void MakePublic(ulong id)
+    {
+        UGCUpdateHandle_t update = SteamUGC.StartItemUpdate(new AppId_t(Bannerlord), new PublishedFileId_t(id));
+        Check(SteamUGC.SetItemVisibility(update, ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPublic), "visibility");
+        SubmitItemUpdateResult_t r = Wait<SubmitItemUpdateResult_t>(SteamUGC.SubmitItemUpdate(update, string.Empty), "Making the item public", 120, null);
+        Check(r.m_eResult, "Making the item public");
+        NeedsAgreement |= r.m_bUserNeedsToAcceptWorkshopLegalAgreement;
+    }
+
     public static void Require(ulong id, ulong requiredId)
     {
         AddUGCDependencyResult_t r = Wait<AddUGCDependencyResult_t>(
@@ -250,6 +262,7 @@ try {
         [SaaWorkshop]::Update($ItemId, [bool] $Create, $Title, $description, $content, $preview, $Tags, $screenshots, $note)
     }
     foreach ($required in $RequiredItems) { [SaaWorkshop]::Require($ItemId, $required) }
+    if ($MakePublic) { [SaaWorkshop]::MakePublic($ItemId) }
 
     [SaaWorkshop]::Describe($ItemId)
     Write-Host "    https://steamcommunity.com/sharedfiles/filedetails/?id=$ItemId"
