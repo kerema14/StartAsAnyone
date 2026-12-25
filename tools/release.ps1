@@ -163,6 +163,23 @@ function Invoke-Web([hashtable] $request, [string] $what) {
     }
 }
 
+# Nexus often answers with a 500 for no reason, and the same request works a moment later. Give
+# $alreadyDone for anything that must not happen twice: it is asked before every new attempt.
+function Invoke-Retry([scriptblock] $action, [scriptblock] $alreadyDone) {
+    for ($try = 1; ; $try++) {
+        try { return (& $action) }
+        catch {
+            if ($try -ge 6 -or "$_" -notmatch '\(5\d\d\)') { throw }
+            Write-Host "    $_ Trying again."
+            Start-Sleep -Seconds 5
+            if ($alreadyDone -and (& $alreadyDone)) { return }
+        }
+    }
+}
+
+function Test-NexusVersion { [bool] @((Invoke-Nexus GET "/mod-files/$nexusFileId/versions").versions | Where-Object { $_.version.TrimStart('v') -eq $version }) }
+function Test-NexusChangelog { [bool] @(Invoke-Nexus GET "/mods/$nexusModId/changelogs" | Where-Object { $_.version -eq $version }) }
+
 function Invoke-Nexus([string] $method, [string] $path, $body) {
     $request = @{
         Method  = $method
@@ -173,7 +190,9 @@ function Invoke-Nexus([string] $method, [string] $path, $body) {
         $request.ContentType = 'application/json'
         $request.Body = [Text.Encoding]::UTF8.GetBytes((ConvertTo-Json $body -Depth 5))
     }
-    $response = Invoke-Web $request "Nexus $method $path"
+    # A repeated POST could add something twice, so whoever sends one decides about retrying it.
+    $response = if ($method -eq 'POST') { Invoke-Web $request "Nexus $method $path" }
+    else { Invoke-Retry { Invoke-Web $request "Nexus $method $path" } }
     # Read as UTF-8 by hand, Windows PowerShell guesses wrong.
     $text = [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray())
     if ($text) { (ConvertFrom-Json $text).data }
@@ -181,7 +200,7 @@ function Invoke-Nexus([string] $method, [string] $path, $body) {
 
 function Send-NexusFile([string] $path) {
     $bytes = [IO.File]::ReadAllBytes($path)
-    $upload = Invoke-Nexus POST '/uploads/multipart' @{ filename = (Split-Path -Leaf $path); size_bytes = "$($bytes.Length)" }
+    $upload = Invoke-Retry { Invoke-Nexus POST '/uploads/multipart' @{ filename = (Split-Path -Leaf $path); size_bytes = "$($bytes.Length)" } }
 
     # These addresses are already signed; the API key is not sent to them.
     $partSize = [int] $upload.part_size_bytes
@@ -200,15 +219,7 @@ function Send-NexusFile([string] $path) {
     $xml = [Text.Encoding]::UTF8.GetBytes("<CompleteMultipartUpload>$parts</CompleteMultipartUpload>")
     Invoke-Web @{ Method = 'POST'; Uri = $upload.complete_presigned_url; Body = $xml; ContentType = 'application/xml' } 'Completing the upload' | Out-Null
 
-    # Nexus now and then answers this with a 500 although the upload is fine. Asking again works.
-    for ($try = 1; ; $try++) {
-        try { Invoke-Nexus POST "/uploads/$($upload.id)/finalise" | Out-Null; break }
-        catch {
-            if ($try -ge 6) { throw }
-            Write-Host "    $_ Trying again."
-            Start-Sleep -Seconds 5
-        }
-    }
+    Invoke-Retry { Invoke-Nexus POST "/uploads/$($upload.id)/finalise" } | Out-Null
     $deadline = (Get-Date).AddMinutes(10)
     while ((Invoke-Nexus GET "/uploads/$($upload.id)").state -ne 'available') {
         if ((Get-Date) -gt $deadline) { throw 'Nexus did not finish processing the upload within 10 minutes.' }
@@ -222,9 +233,7 @@ if ($Target -contains 'Nexus') {
     $script:nexusKey = Get-NexusKey
     $versions = @((Invoke-Nexus GET "/mod-files/$nexusFileId/versions").versions)
     if ($versions.Count -eq 0) { throw "Nexus file $nexusFileId has no versions, is the id right?" }
-    $published = @($versions | Where-Object { $_.version.TrimStart('v') -eq $version })
-
-    if ($published) {
+    if (Test-NexusVersion) {
         Write-Host "    $version is already there, not uploading the file again"
     }
     elseif (-not $Publish) {
@@ -233,7 +242,7 @@ if ($Target -contains 'Nexus') {
     else {
         $uploadId = Send-NexusFile $zip
         # The previous version stays downloadable for people on that game version.
-        Invoke-Nexus POST "/mod-files/$nexusFileId/versions" @{
+        $newVersion = @{
             upload_id                    = $uploadId
             name                         = "$moduleId (Bannerlord $gameVersion)"
             description                  = "Update for Bannerlord $gameVersion."
@@ -244,15 +253,16 @@ if ($Target -contains 'Nexus') {
             show_requirements_pop_up     = $true
             update_mod_version           = $true
             archive_existing_file        = $false
-        } | Out-Null
+        }
+        Invoke-Retry { Invoke-Nexus POST "/mod-files/$nexusFileId/versions" $newVersion } { Test-NexusVersion } | Out-Null
         Write-Host '    file uploaded'
     }
 
     # Nexus adds to a version's changelog instead of replacing it, so send it only once.
-    $known = @(Invoke-Nexus GET "/mods/$nexusModId/changelogs" | Where-Object { $_.version -eq $version })
-    if (-not $known) {
+    if (-not (Test-NexusChangelog)) {
         if ($Publish) {
-            Invoke-Nexus POST "/mods/$nexusModId/changelogs" @{ version = $version; changelog = ($noteLines -join "`n") } | Out-Null
+            $newChangelog = @{ version = $version; changelog = ($noteLines -join "`n") }
+            Invoke-Retry { Invoke-Nexus POST "/mods/$nexusModId/changelogs" $newChangelog } { Test-NexusChangelog } | Out-Null
             Write-Host '    changelog added'
         }
         else { Write-Host "    would add $($noteLines.Count) changelog lines" }
