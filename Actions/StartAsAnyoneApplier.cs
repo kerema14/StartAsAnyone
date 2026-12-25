@@ -110,6 +110,12 @@ namespace StartAsAnyone
             {
                 if (currentParty.LeaderHero == hero)
                 {
+                    // Don't start in someone else's army, or still following the lord's old orders.
+                    if (currentParty.Army != null && currentParty.Army.LeaderParty != currentParty)
+                    {
+                        Guard.Try("leaving the army", () => currentParty.Army = null);
+                    }
+                    currentParty.SetMoveModeHold();
                     return;
                 }
                 // Otherwise the campaign would start with the player as a passenger.
