@@ -200,7 +200,15 @@ function Send-NexusFile([string] $path) {
     $xml = [Text.Encoding]::UTF8.GetBytes("<CompleteMultipartUpload>$parts</CompleteMultipartUpload>")
     Invoke-Web @{ Method = 'POST'; Uri = $upload.complete_presigned_url; Body = $xml; ContentType = 'application/xml' } 'Completing the upload' | Out-Null
 
-    Invoke-Nexus POST "/uploads/$($upload.id)/finalise" | Out-Null
+    # Nexus now and then answers this with a 500 although the upload is fine. Asking again works.
+    for ($try = 1; ; $try++) {
+        try { Invoke-Nexus POST "/uploads/$($upload.id)/finalise" | Out-Null; break }
+        catch {
+            if ($try -ge 6) { throw }
+            Write-Host "    $_ Trying again."
+            Start-Sleep -Seconds 5
+        }
+    }
     $deadline = (Get-Date).AddMinutes(10)
     while ((Invoke-Nexus GET "/uploads/$($upload.id)").state -ne 'available') {
         if ((Get-Date) -gt $deadline) { throw 'Nexus did not finish processing the upload within 10 minutes.' }
