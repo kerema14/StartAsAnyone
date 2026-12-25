@@ -79,6 +79,8 @@ If you encounter any issues or have suggestions, please:
 ## Credits
 
 - Developed by: Kerem Adalı
+- Heavyweaponsperson ([athitlae](https://github.com/athitlae) on GitHub) for the Bannerlord 1.5 port
+- [S-Katagiri](https://github.com/Gedevan-Aleksizde) for making the mod translatable
 - Special thanks to the Bannerlord modding community
 
 ## License
